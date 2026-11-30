@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Jastip Ibisyu — Trusted, Affordable & Warehouse Sale Brand</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #faf7f5;
+      color: #292524;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Animasi Mengambang Halus */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* Animasi Kilau Cahaya pada Tombol Utama */
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
+    }
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      animation: shimmerSweep 3.2s infinite;
+    }
+
+    /* Animasi Muncul Kartu Produk */
+    @keyframes fadeUpCard {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-animate {
+      animation: fadeUpCard 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Animasi Modal Keranjang Slide-Up */
+    @keyframes slideUpSheet {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-animate {
+      animation: slideUpSheet 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Animasi Transisi Slider Multi-PO */
+    .po-slider-track {
+      display: flex;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Ruang Aman Bawah untuk Navigasi HP */
+    .safe-pb {
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 16px));
+    }
+    .safe-bottom-bar {
+      padding-bottom: calc(0.85rem + env(safe-area-inset-bottom, 12px));
+    }
+  </style>
+</head>
+<body class="min-h-screen safe-pb selection:bg-rose-200 selection:text-rose-900">
+
+  <!-- HEADER / HERO -->
+  <header class="relative bg-gradient-to-br from-stone-900 via-stone-800 to-rose-950 text-white pt-6 pb-7 px-4 rounded-b-[2rem] shadow-lg overflow-hidden">
+    <div class="absolute -top-16 -right-16 w-48 h-48 bg-rose-500/20 rounded-full blur-2xl pointer-events-none"></div>
+    <div class="absolute -bottom-16 -left-16 w-48 h-48 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
+
+    <div class="max-w-xl mx-auto relative z-10">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/10 border border-white/15 px-3 py-1 rounded-full backdrop-blur-sm animate-float">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Basecamp: Bekasi, Jawa Barat
+        </span>
+        <span id="syncStatusBadge" class="text-[11px] text-stone-300 bg-black/25 px-2.5 py-1 rounded-full">
+          Memuat katalog...
+        </span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+        Jastip <span class="text-rose-300">Ibisyu</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-stone-300 mt-1 font-medium">
+        Jastip Trusted, Affordable &amp; Warehouse Sale Brand
+      </p>
+
+      <!-- BANNER STATUS LIVE -->
+      <div id="liveBanner" class="hidden mt-4 bg-gradient-to-r from-rose-600 to-amber-600 p-3 rounded-2xl border border-white/20 shadow-md">
+        <div class="flex items-center gap-2.5">
+          <span class="relative flex h-3 w-3 shrink-0">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+          </span>
+          <div class="text-xs leading-snug">
+            <p class="font-extrabold uppercase tracking-wider text-white">SEDANG LIVE DI LOKASI!</p>
+            <p id="liveInfoText" class="text-rose-50 mt-0.5">Kirim titipanmu sekarang lewat tab Titip Live.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- MULTI-PO SLIDER COUNTDOWN -->
+      <div class="mt-4 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 relative">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-200 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
+            Jadwal Close PO Aktif
+          </span>
+          <!-- Kontrol Panah & Indikator Slide -->
+          <div id="poSliderControls" class="flex items-center gap-2">
+            <div id="poDots" class="flex items-center gap-1"></div>
+            <div class="flex items-center gap-1 ml-1">
+              <button onclick="prevPoSlide()" aria-label="PO Sebelumnya" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs font-bold transition-colors">‹</button>
+              <button onclick="nextPoSlide()" aria-label="PO Berikutnya" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs font-bold transition-colors">›</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Viewport Slider -->
+        <div class="overflow-hidden rounded-xl">
+          <div id="poSliderTrack" class="po-slider-track">
+            <!-- Slide PO dirender otomatis di sini -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-xl mx-auto px-4 mt-5">
+
+    <!-- INFO SINGKAT ATURAN HARGA -->
+    <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3 mb-4 flex items-start gap-2.5 text-xs text-amber-950">
+      <span class="text-base leading-none mt-0.5">💡</span>
+      <p class="leading-relaxed">
+        <strong>Info Harga:</strong> Produk <strong>Open PO</strong> &amp; <strong>Ready Stock / Sisa PO</strong> sudah <strong>Harga Nett</strong>. Tarif <em>fee</em> berjenjang (Rp5rb–10%) hanya berlaku untuk titipan <strong>Live / Custom Request</strong>.
+      </p>
+    </div>
+
+    <!-- TAB NAVIGASI UTAMA -->
+    <div class="grid grid-cols-4 gap-1.5 bg-stone-200/75 p-1 rounded-2xl mb-3">
+      <button onclick="setMainTab('ALL')" id="tab-ALL" class="tab-main active py-2 px-1 rounded-xl text-xs font-bold transition-all bg-white text-stone-900 shadow-sm">
+        Semua
+      </button>
+      <button onclick="setMainTab('PO')" id="tab-PO" class="tab-main py-2 px-1 rounded-xl text-xs font-bold transition-all text-stone-600 hover:text-stone-900">
+        Open PO
+      </button>
+      <button onclick="setMainTab('READY')" id="tab-READY" class="tab-main py-2 px-1 rounded-xl text-xs font-bold transition-all text-stone-600 hover:text-stone-900">
+        Sisa / Ready
+      </button>
+      <button onclick="setMainTab('LIVE')" id="tab-LIVE" class="tab-main py-2 px-1 rounded-xl text-xs font-bold transition-all text-rose-700 hover:bg-white/60">
+        + Titip Live
+      </button>
+    </div>
+
+    <!-- SUB-FILTER KATEGORI & PENCARIAN -->
+    <div id="catalogControls" class="space-y-2.5 mb-4">
+      <div class="relative">
+        <input type="text" id="searchInput" oninput="renderCatalog()" placeholder="Cari nama barang, brand, atau varian..."
+          class="w-full bg-white border border-stone-200 rounded-xl pl-9 pr-3 py-2.5 text-xs focus:outline-none focus:border-rose-400 transition-colors shadow-2xs" />
+        <svg class="w-4 h-4 text-stone-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/>
+        </svg>
+      </div>
+
+      <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+    </div>
+
+    <!-- AREA KATALOG PRODUK -->
+    <section id="catalogSection">
+      <div id="productGrid" class="grid grid-cols-2 gap-3"></div>
+      <div id="emptyState" class="hidden text-center py-12 bg-white rounded-2xl border border-stone-200/70">
+        <p class="text-sm font-bold text-stone-700">Barang tidak ditemukan</p>
+        <p class="text-xs text-stone-500 mt-1">Coba pilih kategori lain atau titip lewat menu <strong>+ Titip Live</strong>.</p>
+      </div>
+    </section>
+
+    <!-- AREA FORM TITIP LIVE / CUSTOM REQUEST -->
+    <section id="liveRequestSection" class="hidden card-animate">
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-xs">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-stone-900">Titip Barang Live / Custom</h2>
+            <p class="text-xs text-stone-500">Masukkan harga tag barang, sistem otomatis hitung fee jastip.</p>
+          </div>
+          <button onclick="toggleFeeTable()" class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200 shrink-0">
+            Lihat Tabel Fee
+          </button>
+        </div>
+
+        <div id="feeTableBox" class="hidden mb-4 bg-stone-50 border border-stone-200 rounded-xl p-3 text-xs">
+          <p class="font-bold text-stone-800 mb-2">Skema Fee Khusus Titip Live (per Item):</p>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-stone-700">
+            <span>• s/d Rp15.000</span><span class="font-bold text-right">Fee Rp5.000</span>
+            <span>• Rp16.000 – Rp49.000</span><span class="font-bold text-right">Fee Rp8.000</span>
+            <span>• Rp50.000 – Rp99.000</span><span class="font-bold text-right">Fee Rp10.000</span>
+            <span>• Rp100.000 – Rp149.000</span><span class="font-bold text-right">Fee Rp15.000</span>
+            <span>• Rp150.000 – Rp200.000</span><span class="font-bold text-right">Fee Rp20.000</span>
+            <span>• Rp201.000 – Rp299.000</span><span class="font-bold text-right">Fee Rp30.000</span>
+            <span>• Rp300.000 – Rp399.000</span><span class="font-bold text-right">Fee Rp35.000</span>
+            <span>• Rp400.000 ke atas</span><span class="font-bold text-right text-rose-700">10% / Menyesuaikan</span>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Nama Barang / Brand / Warna &amp; Ukuran *</label>
+            <input type="text" id="liveItemName" placeholder="Contoh: Tas H&M Hitam / Baju Anak Size 4T"
+              class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-rose-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Harga Barang di Toko (Rp) *</label>
+              <input type="number" id="liveItemPrice" oninput="updateLivePreview()" placeholder="Contoh: 120000" min="1000"
+                class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-rose-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Jumlah (Qty)</label>
+              <input type="number" id="liveItemQty" oninput="updateLivePreview()" value="1" min="1" max="50"
+                class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-rose-500" />
+            </div>
+          </div>
+
+          <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-3 space-y-1 text-xs">
+            <div class="flex justify-between text-stone-600">
+              <span>Harga Barang:</span>
+              <span id="prevBasePrice" class="font-semibold">Rp0</span>
+            </div>
+            <div class="flex justify-between text-stone-600">
+              <span>Fee Jastip Live (<span id="prevFeeNote">-</span>):</span>
+              <span id="prevFeePrice" class="font-semibold text-rose-700">Rp0</span>
+            </div>
+            <div class="border-t border-rose-200/80 pt-1.5 mt-1 flex justify-between font-extrabold text-stone-900 text-sm">
+              <span>Subtotal Item Ini:</span>
+              <span id="prevSubtotal">Rp0</span>
+            </div>
+            <p id="prevHighPriceWarn" class="hidden text-[11px] text-amber-800 bg-amber-100/80 px-2 py-1 rounded-lg mt-1">
+              *Barang ≥ Rp400rb estimasi fee 10% (min. Rp40rb), angka final menyesuaikan ukuran/berat barang saat dikonfirmasi admin via WA.
+            </p>
+          </div>
+
+          <button onclick="addLiveItemToCart()" class="w-full btn-shimmer bg-stone-900 hover:bg-stone-800 active:scale-[0.99] text-white font-bold text-xs py-3 rounded-xl transition-all shadow-sm">
+            + Masukkan Titipan Live ke Keranjang
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FLOATING CART BAR DI BAGIAN BAWAH LAYAR -->
+  <div id="floatingCartBar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 pt-3 safe-bottom-bar shadow-[0_-8px_25px_rgba(0,0,0,0.06)] transition-transform duration-300 translate-y-full">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+      <div>
+        <p class="text-[11px] text-stone-500 font-medium"><span id="cartTotalQty" class="font-extrabold text-rose-700">0</span> item di keranjang</p>
+        <p id="cartTotalPrice" class="text-base font-extrabold text-stone-900">Rp0</p>
+      </div>
+      <button onclick="openCheckoutModal()" class="btn-shimmer bg-rose-700 hover:bg-rose-800 active:scale-95 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-md transition-all flex items-center gap-2">
+        <span>Lanjut Checkout</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL CHECKOUT -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeCheckoutModal()" class="absolute inset-0 bg-stone-950/60 backdrop-blur-xs"></div>
+    <div class="absolute bottom-0 inset-x-0 max-w-xl mx-auto bg-white rounded-t-3xl max-h-[90vh] flex flex-col sheet-animate shadow-2xl">
+      
+      <div class="px-5 pt-4 pb-3 border-b border-stone-200 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold text-stone-900">Ringkasan Titipan &amp; Checkout</h3>
+          <p class="text-[11px] text-stone-500">Data otomatis tersimpan di HP kamu untuk order berikutnya.</p>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center font-bold text-sm">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 safe-pb">
+        <div>
+          <p class="text-xs font-bold text-stone-700 mb-2">Daftar Barang:</p>
+          <div id="cartItemsList" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 space-y-2">
+          <div class="flex justify-between items-center text-sm font-extrabold text-stone-900">
+            <span>Total Tagihan (Belum Ongkir):</span>
+            <span id="modalGrandTotal" class="text-rose-700">Rp0</span>
+          </div>
+
+          <div class="border-t border-stone-200 pt-2.5 mt-1">
+            <p class="text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Metode Pembayaran (Khusus BCA):</p>
+            <div class="bg-white border border-blue-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-extrabold text-blue-900">BANK BCA — 3690087455</p>
+                <p class="text-[11px] font-semibold text-stone-600">a.n. NAULI KAISAPITRI</p>
+              </div>
+              <button onclick="copyBcaNumber()" id="copyBcaBtn" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-bold px-3 py-1.5 rounded-lg shrink-0 transition-colors">
+                Salin Rek
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <p class="text-xs font-bold text-stone-700">Data Penerima (Pengiriman dari Bekasi):</p>
+          <input type="text" id="custName" placeholder="Nama Lengkap Penerima *"
+            class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-rose-500" />
+          <input type="tel" id="custWa" placeholder="Nomor WhatsApp Aktif (Contoh: 0812xxx) *"
+            class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-rose-500" />
+          <textarea id="custAddress" rows="2" placeholder="Alamat Lengkap Pengiriman (Kecamatan, Kota, Kode Pos) *"
+            class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-rose-500"></textarea>
+          <input type="text" id="custNote" placeholder="Catatan Tambahan (Opsional: pilihan warna/size cadangan)"
+            class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-rose-500" />
+        </div>
+
+        <button onclick="submitOrder()" id="submitOrderBtn" class="w-full btn-shimmer bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-xs py-3.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+          <span>Kirim Pesanan ke WhatsApp Admin</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PENGATURAN UTAMA JASTIP IBISYU
+    // =========================================================================
+    const CONFIG = {
+      ADMIN_WA: "6281298592917",
+      BCA_NUMBER: "3690087455",
+      BCA_NAME: "NAULI KAISAPITRI",
+      // TEMPELKAN URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT DI BAWAH INI:
+      SHEET_API_URL: "https://script.google.com/macros/s/AKfycbwTrcmhL3GUahRk-EYu5rzUXfVlKOmkxYsZDJ4GrP4WnkwtEA5AkWz2AgeMy_1lefn7eA/exec"
+    };
+
+    // Data Cadangan (Tampil otomatis jika SHEET_API_URL belum diisi)
+    const FALLBACK_DATA = {
+      pengaturan: {
+        sedang_live: "TIDAK",
+        info_live: "Sedang Live di Lokasi! Kirim titipanmu sekarang.",
+        po_1: "PO 1: Uniqlo & Fashion Mall | " + new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+        po_2: "PO 2: Warehouse Sale Brand X | " + new Date(Date.now() + 26 * 60 * 60 * 1000).toISOString(),
+        po_3: "PO 3: Miniso & Mainan Anak | " + new Date(Date.now() + 52 * 60 * 60 * 1000).toISOString()
+      },
+      katalog: [
+        {
+          id: "P01",
+          tipe: "PO",
+          kategori: "Pakaian",
+          nama: "Kemeja Linen Basic (PO 1)",
+          harga: 299000,
+          stok: 10,
+          foto: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500&q=80",
+          keterangan: "Harga Nett. Tulis warna & size di catatan."
+        },
+        {
+          id: "R01",
+          tipe: "READY",
+          kategori: "Skincare",
+          nama: "Sunscreen Gel 50ml (Sisa PO)",
+          harga: 85000,
+          stok: 2,
+          foto: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=500&q=80",
+          keterangan: "Harga Nett, siap kirim dari Bekasi."
+        },
+        {
+          id: "R02",
+          tipe: "READY",
+          kategori: "Mainan",
+          nama: "Set Balok Edukasi Kayu",
+          harga: 65000,
+          stok: 1,
+          foto: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=500&q=80",
+          keterangan: "Harga Nett diskon warehouse sale."
+        },
+        {
+          id: "P02",
+          tipe: "PO",
+          kategori: "Tas & Sepatu",
+          nama: "Sling Bag Minimalis (PO 2)",
+          harga: 249000,
+          stok: 5,
+          foto: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=500&q=80",
+          keterangan: "Harga Nett sudah termasuk fee jastip."
+        }
+      ]
+    };
+
+    let appSettings = FALLBACK_DATA.pengaturan;
+    let catalogItems = FALLBACK_DATA.katalog;
+    let poSchedules = [];
+    let currentPoSlide = 0;
+    let poSlideInterval = null;
+    let poCountdownInterval = null;
+
+    let currentMainTab = "ALL";
+    let currentCategory = "Semua";
+    let cart = [];
+
+    function formatRp(num) {
+      return "Rp" + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    // =========================================================================
+    // KALKULATOR FEE BERJENJANG (KHUSUS TITIP LIVE)
+    // =========================================================================
+    function calculateLiveFee(price) {
+      const p = Number(price) || 0;
+      if (p <= 0) return { fee: 0, note: "-", isCustomHigh: false };
+      if (p <= 15000) return { fee: 5000, note: "Tarif s/d 15rb", isCustomHigh: false };
+      if (p <= 49000) return { fee: 8000, note: "Tarif 16rb–49rb", isCustomHigh: false };
+      if (p <= 99000) return { fee: 10000, note: "Tarif 50rb–99rb", isCustomHigh: false };
+      if (p <= 149000) return { fee: 15000, note: "Tarif 100rb–149rb", isCustomHigh: false };
+      if (p <= 200000) return { fee: 20000, note: "Tarif 150rb–200rb", isCustomHigh: false };
+      if (p <= 299000) return { fee: 30000, note: "Tarif 201rb–299rb", isCustomHigh: false };
+      if (p <= 399000) return { fee: 35000, note: "Tarif 300rb–399rb", isCustomHigh: false };
+      const estFee = Math.round(p * 0.10);
+      return { fee: estFee, note: "Est. 10% (≥400rb)", isCustomHigh: true };
+    }
+
+    // =========================================================================
+    // MUAT DATA DARI GOOGLE SHEETS
+    // =========================================================================
+    async function loadStoreData() {
+      const badge = document.getElementById("syncStatusBadge");
+      if (!CONFIG.SHEET_API_URL) {
+        badge.textContent = "Mode Demo (Sheets belum ditautkan)";
+        applySettings();
+        buildCategoryButtons();
+        renderCatalog();
+        return;
+      }
+
+      try {
+        const res = await fetch(CONFIG.SHEET_API_URL);
+        const data = await res.json();
+        if (data.status === "sukses") {
+          appSettings = { ...data.pengaturan };
+          catalogItems = data.katalog || [];
+          badge.textContent = "Stok Live • Terhubung Sheets";
+          badge.classList.replace("text-stone-300", "text-emerald-300");
+        }
+      } catch (err) {
+        badge.textContent = "Mode Offline Cadangan";
+      }
+
+      applySettings();
+      buildCategoryButtons();
+      renderCatalog();
+    }
+
+    function applySettings() {
+      // Banner Live
+      const isLive = String(appSettings.sedang_live || "").toUpperCase().trim() === "YA";
+      const liveBanner = document.getElementById("liveBanner");
+      if (isLive) {
+        liveBanner.classList.remove("hidden");
+        document.getElementById("liveInfoText").textContent = appSettings.info_live || "Sedang Live! Kirim titipanmu sekarang.";
+      } else {
+        liveBanner.classList.add("hidden");
+      }
+
+      // Parse Jadwal Multi-PO (po_1, po_2, po_3, po_4, dst.)
+      const parsedPos = [];
+      const keys = Object.keys(appSettings).filter(k => /^po_\d+$/i.test(k)).sort();
+      keys.forEach(k => {
+        const raw = String(appSettings[k] || "").trim();
+        if (!raw) return;
+        const parts = raw.split("|");
+        if (parts.length >= 2) {
+          parsedPos.push({
+            label: parts[0].trim(),
+            deadline: parts[1].trim()
+          });
+        }
+      });
+
+      // Fallback jika user masih memakai format lama (judul_event & close_po)
+      if (parsedPos.length === 0 && appSettings.close_po) {
+        parsedPos.push({
+          label: appSettings.judul_event || "Open PO & Warehouse Sale",
+          deadline: String(appSettings.close_po).trim()
+        });
+      }
+
+      poSchedules = parsedPos;
+      initPoSlider();
+    }
+
+    // =========================================================================
+    // MULTI-PO SLIDER & LIVE COUNTDOWN
+    // =========================================================================
+    function initPoSlider() {
+      const track = document.getElementById("poSliderTrack");
+      const dots = document.getElementById("poDots");
+      const controls = document.getElementById("poSliderControls");
+
+      if (poSlideInterval) clearInterval(poSlideInterval);
+      if (poCountdownInterval) clearInterval(poCountdownInterval);
+
+      if (poSchedules.length === 0) {
+        track.innerHTML = `<div class="w-full shrink-0 text-xs text-stone-300 py-1">Belum ada jadwal PO aktif.</div>`;
+        controls.classList.add("hidden");
+        return;
+      }
+
+      if (poSchedules.length === 1) controls.classList.add("hidden");
+      else controls.classList.remove("hidden");
+
+      track.innerHTML = poSchedules.map((po, idx) => `
+        <div class="w-full shrink-0 flex items-center justify-between gap-2.5 pr-1">
+          <div class="min-w-0">
+            <p class="text-xs sm:text-sm font-extrabold text-white truncate">${po.label}</p>
+            <p id="po-status-${idx}" class="text-[11px] text-rose-200 font-medium mt-0.5">Menghitung waktu...</p>
+          </div>
+          <div class="flex items-center gap-1 text-center shrink-0">
+            <div class="bg-stone-950/75 px-2 py-1 rounded-lg min-w-[38px]">
+              <span id="po-d-${idx}" class="block text-xs font-extrabold text-white">00</span>
+              <span class="text-[8px] text-stone-400 uppercase">Hari</span>
+            </div>
+            <div class="bg-stone-950/75 px-2 py-1 rounded-lg min-w-[38px]">
+              <span id="po-h-${idx}" class="block text-xs font-extrabold text-white">00</span>
+              <span class="text-[8px] text-stone-400 uppercase">Jam</span>
+            </div>
+            <div class="bg-stone-950/75 px-2 py-1 rounded-lg min-w-[38px]">
+              <span id="po-m-${idx}" class="block text-xs font-extrabold text-amber-300">00</span>
+              <span class="text-[8px] text-stone-400 uppercase">Mnt</span>
+            </div>
+            <div class="bg-stone-950/75 px-2 py-1 rounded-lg min-w-[38px]">
+              <span id="po-s-${idx}" class="block text-xs font-extrabold text-rose-300">00</span>
+              <span class="text-[8px] text-stone-400 uppercase">Dtk</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      dots.innerHTML = poSchedules.map((_, idx) => `
+        <button onclick="goToPoSlide(${idx})" class="po-dot h-1.5 rounded-full transition-all ${idx === 0 ? 'w-4 bg-rose-400' : 'w-1.5 bg-white/30'}"></button>
+      `).join("");
+
+      currentPoSlide = 0;
+      updatePoSliderPosition();
+
+      // Update countdown setiap 1 detik
+      function updateAllCountdowns() {
+        const now = Date.now();
+        poSchedules.forEach((po, idx) => {
+          const target = new Date(po.deadline).getTime();
+          const diff = target - now;
+          const statusEl = document.getElementById(`po-status-${idx}`);
+          if (!statusEl) return;
+
+          if (isNaN(target) || diff <= 0) {
+            document.getElementById(`po-d-${idx}`).textContent = "00";
+            document.getElementById(`po-h-${idx}`).textContent = "00";
+            document.getElementById(`po-m-${idx}`).textContent = "00";
+            document.getElementById(`po-s-${idx}`).textContent = "00";
+            statusEl.textContent = "Batch PO ini sudah tutup";
+            statusEl.className = "text-[11px] text-stone-400 font-medium mt-0.5";
+          } else {
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((diff / 1000 / 60) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+
+            document.getElementById(`po-d-${idx}`).textContent = String(d).padStart(2, "0");
+            document.getElementById(`po-h-${idx}`).textContent = String(h).padStart(2, "0");
+            document.getElementById(`po-m-${idx}`).textContent = String(m).padStart(2, "0");
+            document.getElementById(`po-s-${idx}`).textContent = String(s).padStart(2, "0");
+
+            if (d === 0) {
+              statusEl.textContent = `Sisa ${h} jam ${m} menit lagi!`;
+              statusEl.className = "text-[11px] text-amber-300 font-bold mt-0.5";
+            } else {
+              statusEl.textContent = `Sisa ${d} hari ${h} jam lagi`;
+              statusEl.className = "text-[11px] text-rose-200 font-medium mt-0.5";
+            }
+          }
+        });
+      }
+
+      updateAllCountdowns();
+      poCountdownInterval = setInterval(updateAllCountdowns, 1000);
+
+      // Auto-slide setiap 4 detik jika PO > 1
+      if (poSchedules.length > 1) {
+        poSlideInterval = setInterval(() => {
+          currentPoSlide = (currentPoSlide + 1) % poSchedules.length;
+          updatePoSliderPosition();
+        }, 4000);
+      }
+    }
+
+    function updatePoSliderPosition() {
+      const track = document.getElementById("poSliderTrack");
+      track.style.transform = `translateX(-${currentPoSlide * 100}%)`;
+      document.querySelectorAll(".po-dot").forEach((dot, idx) => {
+        if (idx === currentPoSlide) {
+          dot.classList.remove("w-1.5", "bg-white/30");
+          dot.classList.add("w-4", "bg-rose-400");
+        } else {
+          dot.classList.remove("w-4", "bg-rose-400");
+          dot.classList.add("w-1.5", "bg-white/30");
+        }
+      });
+    }
+
+    function goToPoSlide(idx) {
+      currentPoSlide = idx;
+      updatePoSliderPosition();
+    }
+    function nextPoSlide() {
+      if (poSchedules.length <= 1) return;
+      currentPoSlide = (currentPoSlide + 1) % poSchedules.length;
+      updatePoSliderPosition();
+    }
+    function prevPoSlide() {
+      if (poSchedules.length <= 1) return;
+      currentPoSlide = (currentPoSlide - 1 + poSchedules.length) % poSchedules.length;
+      updatePoSliderPosition();
+    }
+
+    // =========================================================================
+    // NAVIGASI TAB & FILTER KATEGORI
+    // =========================================================================
+    function setMainTab(tab) {
+      currentMainTab = tab;
+      document.querySelectorAll(".tab-main").forEach(btn => {
+        btn.classList.remove("bg-white", "text-stone-900", "shadow-sm");
+        btn.classList.add("text-stone-600");
+      });
+      const activeBtn = document.getElementById("tab-" + tab);
+      activeBtn.classList.add("bg-white", "text-stone-900", "shadow-sm");
+      activeBtn.classList.remove("text-stone-600");
+
+      const catalogSection = document.getElementById("catalogSection");
+      const catalogControls = document.getElementById("catalogControls");
+      const liveSection = document.getElementById("liveRequestSection");
+
+      if (tab === "LIVE") {
+        catalogSection.classList.add("hidden");
+        catalogControls.classList.add("hidden");
+        liveSection.classList.remove("hidden");
+      } else {
+        catalogSection.classList.remove("hidden");
+        catalogControls.classList.remove("hidden");
+        liveSection.classList.add("hidden");
+        renderCatalog();
+      }
+    }
+
+    function buildCategoryButtons() {
+      const defaults = ["Semua", "Pakaian", "Skincare", "Mainan", "Tas & Sepatu", "Lainnya"];
+      const fromData = catalogItems.map(i => i.kategori).filter(Boolean);
+      const uniqueCats = Array.from(new Set([...defaults, ...fromData]));
+
+      const bar = document.getElementById("categoryFilterBar");
+      bar.innerHTML = uniqueCats.map(cat => {
+        const isActive = currentCategory === cat;
+        return `
+          <button onclick="setCategory('${cat}')"
+            class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all border ${
+              isActive
+                ? "bg-stone-900 text-white border-stone-900 shadow-2xs"
+                : "bg-white text-stone-600 border-stone-200 hover:border-stone-400"
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      buildCategoryButtons();
+      renderCatalog();
+    }
+
+    // =========================================================================
+    // RENDER KATALOG PRODUK
+    // =========================================================================
+    function renderCatalog() {
+      const grid = document.getElementById("productGrid");
+      const emptyState = document.getElementById("emptyState");
+      const keyword = (document.getElementById("searchInput").value || "").toLowerCase();
+
+      const filtered = catalogItems.filter(item => {
+        const matchTab = currentMainTab === "ALL" || item.tipe === currentMainTab;
+        const matchCat = currentCategory === "Semua" || (item.kategori || "").toLowerCase() === currentCategory.toLowerCase();
+        const matchSearch = !keyword ||
+          (item.nama || "").toLowerCase().includes(keyword) ||
+          (item.keterangan || "").toLowerCase().includes(keyword);
+        return matchTab && matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      grid.innerHTML = filtered.map((item, idx) => {
+        const inCart = cart.find(c => c.id === item.id && !c.isLive);
+        const qtyInCart = inCart ? inCart.qty : 0;
+        const remainingStock = Math.max(0, Number(item.stok) - qtyInCart);
+        const isSoldOut = Number(item.stok) <= 0;
+        const isReady = item.tipe === "READY";
+
+        return `
+          <div class="card-animate bg-white rounded-2xl border border-stone-200/90 overflow-hidden flex flex-col justify-between shadow-2xs" style="animation-delay: ${idx * 35}ms">
+            <div>
+              <div class="relative aspect-square bg-stone-100 overflow-hidden">
+                <img src="${item.foto || 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=500&q=80'}"
+                     alt="${item.nama}"
+                     class="w-full h-full object-cover ${isSoldOut ? 'grayscale opacity-60' : 'hover:scale-105 transition-transform duration-500'}" />
+                
+                <span class="absolute top-2 left-2 text-[10px] font-extrabold px-2 py-0.5 rounded-lg shadow-xs ${
+                  isReady ? "bg-emerald-600 text-white" : "bg-stone-900/90 text-amber-200"
+                }">
+                  ${isReady ? "READY / SISA PO" : "OPEN PO"}
+                </span>
+
+                <span class="absolute bottom-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-md backdrop-blur-md ${
+                  isSoldOut ? "bg-rose-600 text-white" : "bg-white/90 text-stone-800"
+                }">
+                  ${isSoldOut ? "HABIS" : "Stok: " + item.stok}
+                </span>
+              </div>
+
+              <div class="p-3">
+                <span class="text-[10px] font-semibold text-rose-700 uppercase tracking-wide">${item.kategori || "Umum"}</span>
+                <h3 class="text-xs font-extrabold text-stone-900 leading-snug mt-0.5 line-clamp-2">${item.nama}</h3>
+                <p class="text-[11px] text-stone-500 mt-1 line-clamp-2 leading-relaxed">${item.keterangan || "Harga Nett"}</p>
+              </div>
+            </div>
+
+            <div class="px-3 pb-3 pt-1">
+              <div class="flex items-baseline justify-between mb-2">
+                <span class="text-sm font-extrabold text-stone-900">${formatRp(item.harga)}</span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Nett</span>
+              </div>
+
+              ${isSoldOut ? `
+                <button disabled class="w-full py-2 rounded-xl bg-stone-100 text-stone-400 font-bold text-xs cursor-not-allowed">
+                  Stok Habis
+                </button>
+              ` : qtyInCart > 0 ? `
+                <div class="flex items-center justify-between bg-rose-50 border border-rose-200 rounded-xl p-1">
+                  <button onclick="updateCatalogQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white text-rose-700 font-extrabold text-sm shadow-2xs">−</button>
+                  <span class="text-xs font-extrabold text-stone-900">${qtyInCart}</span>
+                  <button onclick="updateCatalogQty('${item.id}', 1)" ${remainingStock <= 0 ? "disabled" : ""}
+                    class="w-7 h-7 rounded-lg bg-rose-700 text-white font-extrabold text-sm disabled:opacity-40">+</button>
+                </div>
+              ` : `
+                <button onclick="updateCatalogQty('${item.id}', 1)"
+                  class="w-full py-2 rounded-xl bg-stone-900 hover:bg-stone-800 active:scale-95 text-white font-bold text-xs transition-all">
+                  + Titip Ini
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // LOGIKA KERANJANG & TITIP LIVE
+    // =========================================================================
+    function updateCatalogQty(id, delta) {
+      const product = catalogItems.find(p => p.id === id);
+      if (!product) return;
+
+      const existingIdx = cart.findIndex(c => c.id === id && !c.isLive);
+      if (existingIdx > -1) {
+        const nextQty = cart[existingIdx].qty + delta;
+        if (nextQty <= 0) {
+          cart.splice(existingIdx, 1);
+        } else if (nextQty <= Number(product.stok)) {
+          cart[existingIdx].qty = nextQty;
+        }
+      } else if (delta > 0 && Number(product.stok) > 0) {
+        cart.push({
+          id: product.id,
+          nama: product.nama,
+          tipe: product.tipe,
+          basePrice: Number(product.harga),
+          feePerItem: 0,
+          qty: 1,
+          isLive: false
+        });
+      }
+
+      renderCatalog();
+      updateCartUI();
+    }
+
+    function toggleFeeTable() {
+      document.getElementById("feeTableBox").classList.toggle("hidden");
+    }
+
+    function updateLivePreview() {
+      const price = Number(document.getElementById("liveItemPrice").value) || 0;
+      const qty = Math.max(1, Number(document.getElementById("liveItemQty").value) || 1);
+      const calc = calculateLiveFee(price);
+
+      document.getElementById("prevBasePrice").textContent = formatRp(price * qty);
+      document.getElementById("prevFeeNote").textContent = calc.note;
+      document.getElementById("prevFeePrice").textContent = formatRp(calc.fee * qty);
+      document.getElementById("prevSubtotal").textContent = formatRp((price + calc.fee) * qty);
+
+      const warn = document.getElementById("prevHighPriceWarn");
+      if (calc.isCustomHigh) warn.classList.remove("hidden");
+      else warn.classList.add("hidden");
+    }
+
+    function addLiveItemToCart() {
+      const nameInput = document.getElementById("liveItemName");
+      const priceInput = document.getElementById("liveItemPrice");
+      const qtyInput = document.getElementById("liveItemQty");
+
+      const nama = nameInput.value.trim();
+      const price = Number(priceInput.value) || 0;
+      const qty = Math.max(1, Number(qtyInput.value) || 1);
+
+      if (!nama || price < 1000) {
+        alert("Mohon isi nama barang dan perkiraan harga barang dengan benar.");
+        return;
+      }
+
+      const calc = calculateLiveFee(price);
+      cart.push({
+        id: "LIVE-" + Date.now(),
+        nama: nama,
+        tipe: "LIVE",
+        basePrice: price,
+        feePerItem: calc.fee,
+        qty: qty,
+        isLive: true
+      });
+
+      nameInput.value = "";
+      priceInput.value = "";
+      qtyInput.value = "1";
+      updateLivePreview();
+      updateCartUI();
+      openCheckoutModal();
+    }
+
+    function removeCartItem(index) {
+      cart.splice(index, 1);
+      renderCatalog();
+      updateCartUI();
+      if (cart.length === 0) closeCheckoutModal();
+    }
+
+    function updateCartUI() {
+      const bar = document.getElementById("floatingCartBar");
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const grandTotal = cart.reduce((sum, item) => sum + (item.basePrice + item.feePerItem) * item.qty, 0);
+
+      document.getElementById("cartTotalQty").textContent = totalQty;
+      document.getElementById("cartTotalPrice").textContent = formatRp(grandTotal);
+      document.getElementById("modalGrandTotal").textContent = formatRp(grandTotal);
+
+      if (totalQty > 0) bar.classList.remove("translate-y-full");
+      else bar.classList.add("translate-y-full");
+
+      const listEl = document.getElementById("cartItemsList");
+      listEl.innerHTML = cart.map((item, idx) => {
+        const sub = (item.basePrice + item.feePerItem) * item.qty;
+        return `
+          <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 flex items-start justify-between gap-2 text-xs">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${
+                  item.isLive ? "bg-rose-100 text-rose-800" : "bg-stone-200 text-stone-800"
+                }">${item.tipe}</span>
+                <p class="font-bold text-stone-900">${item.nama}</p>
+              </div>
+              <p class="text-[11px] text-stone-500 mt-1">
+                ${item.qty}x ${formatRp(item.basePrice)}
+                ${item.isLive ? ` + Fee ${formatRp(item.feePerItem)}/pcs` : ` (Harga Nett)`}
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="font-extrabold text-stone-900">${formatRp(sub)}</p>
+              <button onclick="removeCartItem(${idx})" class="text-[11px] text-rose-600 font-semibold mt-1 hover:underline">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // CHECKOUT, AUTO-SAVE PELANGGAN, GOOGLE SHEETS & WHATSAPP
+    // =========================================================================
+    function openCheckoutModal() {
+      if (cart.length === 0) return;
+      loadSavedCustomer();
+      document.getElementById("checkoutModal").classList.remove("hidden");
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkoutModal").classList.add("hidden");
+    }
+
+    function copyBcaNumber() {
+      navigator.clipboard.writeText(CONFIG.BCA_NUMBER);
+      const btn = document.getElementById("copyBcaBtn");
+      btn.textContent = "Tersalin ✓";
+      setTimeout(() => { btn.textContent = "Salin Rek"; }, 2000);
+    }
+
+    function loadSavedCustomer() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("ibisyu_customer") || "{}");
+        if (saved.nama) document.getElementById("custName").value = saved.nama;
+        if (saved.wa) document.getElementById("custWa").value = saved.wa;
+        if (saved.alamat) document.getElementById("custAddress").value = saved.alamat;
+      } catch (e) {}
+    }
+
+    async function submitOrder() {
+      const nama = document.getElementById("custName").value.trim();
+      const wa = document.getElementById("custWa").value.trim();
+      const alamat = document.getElementById("custAddress").value.trim();
+      const catatan = document.getElementById("custNote").value.trim();
+
+      if (!nama || !wa || !alamat) {
+        alert("Mohon lengkapi Nama, Nomor WhatsApp, dan Alamat Pengiriman terlebih dahulu.");
+        return;
+      }
+
+      try {
+        localStorage.setItem("ibisyu_customer", JSON.stringify({ nama, wa, alamat }));
+      } catch (e) {}
+
+      const btn = document.getElementById("submitOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan Pesanan...";
+
+      const grandTotal = cart.reduce((sum, item) => sum + (item.basePrice + item.feePerItem) * item.qty, 0);
+      const rincianText = cart.map((item, i) => {
+        const sub = (item.basePrice + item.feePerItem) * item.qty;
+        const infoFee = item.isLive ? ` [Barang ${formatRp(item.basePrice)} + Fee ${formatRp(item.feePerItem)}]` : ` [Harga Nett]`;
+        return `${i + 1}. (${item.tipe}) ${item.nama} x${item.qty}${infoFee} = ${formatRp(sub)}`;
+      }).join("\n");
+
+      if (CONFIG.SHEET_API_URL) {
+        try {
+          await fetch(CONFIG.SHEET_API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              nama: nama,
+              wa: wa,
+              alamat: alamat,
+              rincian: rincianText + (catatan ? `\nCatatan: ${catatan}` : ""),
+              total: grandTotal,
+              items: cart
+            })
+          });
+        } catch (err) {
+          console.error("Gagal kirim ke Sheets:", err);
+        }
+      }
+
+      const waMessage =
+        `Halo *Jastip Ibisyu*! Saya mau konfirmasi titipan:\n\n` +
+        `*Nama:* ${nama}\n` +
+        `*No. WA:* ${wa}\n` +
+        `*Alamat:* ${alamat}\n` +
+        (catatan ? `*Catatan:* ${catatan}\n` : "") +
+        `\n*Rincian Pesanan:*\n${rincianText}\n\n` +
+        `*Total Tagihan:* ${formatRp(grandTotal)} _(belum ongkir dari Bekasi)_\n` +
+        `*Transfer Pembayaran:* BCA ${CONFIG.BCA_NUMBER} a.n. ${CONFIG.BCA_NAME}\n\n` +
+        `Mohon info total + ongkirnya ya kak. Terima kasih!`;
+
+      const waUrl = `https://wa.me/${CONFIG.ADMIN_WA}?text=${encodeURIComponent(waMessage)}`;
+
+      btn.disabled = false;
+      btn.textContent = "Kirim Pesanan ke WhatsApp Admin";
+      window.open(waUrl, "_blank");
+    }
+
+    loadStoreData();
+  </script>
+</body>
+</html>
