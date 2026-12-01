@@ -173,14 +173,23 @@
         </button>
       </div>
 
-      <!-- TAB 1: DAFTAR LENGKAP SEMUA EVENT OPEN PO + TIMER -->
-      <section id="poListSection" class="space-y-3 card-animate">
+      <!-- TAB 1: DAFTAR LENGKAP SEMUA EVENT OPEN PO + KATALOG PRODUK PO BERGAMBAR -->
+      <section id="poListSection" class="space-y-4 card-animate">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-extrabold text-stone-900">Semua Jadwal Open PO Aktif</h2>
-            <p class="text-[11px] text-stone-500">Pilih event PO di bawah untuk langsung menitip barang.</p>
+            <h2 class="text-sm font-extrabold text-stone-900">Jadwal &amp; Katalog Open PO Aktif</h2>
+            <p class="text-[11px] text-stone-500">Pilih produk PO nett di bawah atau titip barang sesuai event.</p>
           </div>
           <span id="poCountBadge" class="text-[11px] font-bold bg-rose-100 text-rose-800 px-2.5 py-1 rounded-full">0 PO</span>
+        </div>
+
+        <!-- KATALOG KHUSUS ITEM TIPE = PO (FOTO + HARGA NETT + INFO KIRIM) -->
+        <div id="poCatalogBlock" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-stone-800 uppercase tracking-wider">Produk Open PO (Harga Nett)</h3>
+            <span id="poCatalogCount" class="text-[10px] font-bold text-stone-500">0 item</span>
+          </div>
+          <div id="poProductGrid" class="grid grid-cols-2 gap-3"></div>
         </div>
 
         <div id="poCardsContainer" class="space-y-3"></div>
@@ -213,9 +222,20 @@
           <div id="liveLocationButtons" class="grid grid-cols-2 gap-2"></div>
         </div>
 
+        <!-- PESAN TERKUNCI SAAT SESI LIVE TUTUP / SELESAI -->
+        <div id="liveClosedNotice" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 text-center space-y-1.5">
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-amber-200 text-amber-900 px-2.5 py-0.5 rounded-full">
+            Sesi Live Ditutup
+          </span>
+          <h3 class="text-sm font-extrabold text-stone-900">Sesi Live Shopping Sudah Selesai</h3>
+          <p id="liveClosedDesc" class="text-xs text-stone-600 leading-relaxed">
+            Pemesanan kode Live sesi ini sudah berakhir. Silakan cek tab Open PO atau Ready Stock, ya!
+          </p>
+        </div>
+
         <div id="quickCodeWrapper" class="bg-white rounded-2xl border border-stone-200 p-4 shadow-2xs">
           <div class="flex items-center justify-between mb-1">
-            <h3 class="text-xs font-extrabold text-stone-900">2. Tap Cepat Kode Foto WA / Lempar Grup</h3>
+            <h3 class="text-xs font-extrabold text-stone-900">2. Tap Cepat Kode Foto WA (<span id="activeLivePrefixLabel">Kode A</span>)</h3>
             <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">Klik Tercepat</span>
           </div>
           <p class="text-[11px] text-stone-500 mb-3">Klik kode barang sesuai foto di grup WA untuk langsung masuk keranjang:</p>
@@ -494,9 +514,10 @@
     const FALLBACK_DATA = {
       pengaturan: {
         sedang_live: "TIDAK",
+        jam_tutup_live: "",
         info_live: "Cek foto kode barang di Grup/Story WA, lalu tap kodenya langsung di sini!",
-        live_1: "Jakarta Barat (Istri)",
-        live_2: "Jakarta Selatan (Rekan)",
+        live_1: "Imbex",
+        live_2: "Mother Care",
         po_1: "PO 1: Uniqlo & Fashion Mall | " + new Date(Date.now() + 5 * 3600 * 1000).toISOString(),
         po_2: "PO 2: Warehouse Sale Brand X | " + new Date(Date.now() + 28 * 3600 * 1000).toISOString(),
         bundling_min_qty: "3",
@@ -561,6 +582,44 @@
       return { fee: Math.round(p * 0.10), note: "Est. 10% (≥400rb)" };
     }
 
+    // Cek apakah sesi Live masih buka berdasarkan sedang_live dan jam_tutup_live
+    function isLiveSessionOpen() {
+      const flag = String(appSettings.sedang_live || "").toUpperCase().trim();
+      if (flag !== "YA") return false;
+      const closeRaw = String(appSettings.jam_tutup_live || "").trim();
+      if (closeRaw) {
+        const closeTime = new Date(closeRaw).getTime();
+        if (!isNaN(closeTime) && Date.now() >= closeTime) return false;
+      }
+      return true;
+    }
+
+    // Awalan kode per tim Live: Tim 1 (live_1) = "A", Tim 2 (live_2) = "B"
+    function getActiveLivePrefix() {
+      const idx = liveLocations.indexOf(selectedLiveLocation);
+      if (idx === 1) return "B";
+      return "A";
+    }
+
+    // Dukungan tombol Back HP agar menutup modal dulu sebelum keluar halaman
+    function pushModalHistory(modalName) {
+      if (!window.history.state || window.history.state.modal !== modalName) {
+        window.history.pushState({ modal: modalName }, "");
+      }
+    }
+
+    window.addEventListener("popstate", () => {
+      const checkoutEl = document.getElementById("checkoutModal");
+      const popupEl = document.getElementById("livePopupModal");
+      if (checkoutEl && !checkoutEl.classList.contains("hidden")) {
+        checkoutEl.classList.add("hidden");
+        return;
+      }
+      if (popupEl && !popupEl.classList.contains("hidden")) {
+        popupEl.classList.add("hidden");
+      }
+    });
+
     async function loadStoreData() {
       const badge = document.getElementById("syncStatusBadge");
       if (!CONFIG.SHEET_API_URL) {
@@ -592,7 +651,7 @@
       const liveKeys = Object.keys(appSettings).filter(k => /^live_\d+$/i.test(k)).sort();
       liveLocations = liveKeys.map(k => String(appSettings[k] || "").trim()).filter(Boolean);
       if (liveLocations.length === 0) {
-        liveLocations = ["Jakarta Barat (Istri)", "Jakarta Selatan (Rekan)"];
+        liveLocations = ["Imbex", "Mother Care"];
       }
       selectedLiveLocation = liveLocations[0];
 
@@ -614,6 +673,7 @@
       });
 
       initPoViews();
+      renderPoCatalog();
       buildCategoryButtons();
       renderReadyCatalog();
       renderLiveQuickCodes();
@@ -631,12 +691,16 @@
         if (matchedLoc) selectLiveLocation(matchedLoc);
       }
 
-      if (kodeParam) {
+      const liveOpen = isLiveSessionOpen();
+
+      if (kodeParam && liveOpen) {
         const codes = kodeParam.split(",").map(c => c.trim().toUpperCase()).filter(Boolean);
         let addedAny = false;
         codes.forEach(code => {
-          const item = allCatalog.find(i => i.id.toUpperCase() === code && i.tipe === "LIVE");
+          const item = allCatalog.find(i => String(i.id || "").toUpperCase() === code && String(i.tipe || "").toUpperCase() === "LIVE");
           if (item) {
+            if (code.startsWith("B") && liveLocations[1]) selectLiveLocation(liveLocations[1]);
+            else if (code.startsWith("A") && liveLocations[0]) selectLiveLocation(liveLocations[0]);
             updateQuickLiveQty(item.id, 1);
             addedAny = true;
           }
@@ -648,8 +712,7 @@
         }
       }
 
-      const isLive = String(appSettings.sedang_live || "").toUpperCase().trim() === "YA";
-      if (isLive) {
+      if (liveOpen) {
         document.getElementById("liveBanner").classList.remove("hidden");
         document.getElementById("liveBannerText").textContent = appSettings.info_live || "Sedang Live Shopping!";
         document.getElementById("popupLiveDesc").textContent = appSettings.info_live || "Cek foto kode barang di Grup/Story WA, lalu tap kodenya langsung di sini!";
@@ -657,18 +720,24 @@
         document.getElementById("popupLocationButtons").innerHTML = liveLocations.map((loc, idx) => `
           <button onclick="enterLiveFromPopup('${loc.replace(/'/g, "\\'")}')"
             class="w-full ${idx === 0 ? 'btn-shimmer bg-rose-700 hover:bg-rose-800' : 'bg-stone-900 hover:bg-stone-800'} text-white font-extrabold text-xs py-3 rounded-xl shadow-sm">
-            🛍️ Titip Live — ${loc}
+            🛍️ Titip Live — ${loc} (Kode ${idx === 0 ? 'A' : 'B'})
           </button>
         `).join("");
 
         setTimeout(() => {
           document.getElementById("livePopupModal").classList.remove("hidden");
+          pushModalHistory("livePopup");
         }, 450);
       }
     }
 
     function closeLivePopup() {
-      document.getElementById("livePopupModal").classList.add("hidden");
+      const el = document.getElementById("livePopupModal");
+      if (el.classList.contains("hidden")) return;
+      el.classList.add("hidden");
+      if (window.history.state && window.history.state.modal === "livePopup") {
+        window.history.back();
+      }
     }
 
     function enterLiveFromPopup(loc) {
@@ -756,7 +825,7 @@
 
           <button onclick="goToPoOrder('${po.label.replace(/'/g, "\\'")}')"
             class="w-full py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 active:scale-[0.99] text-white font-bold text-xs transition-all">
-            + Titip Barang ${po.label.split(':')[0]}
+            + Titip Barang Lain di ${po.label.split(':')[0]}
           </button>
         </div>
       `).join("");
@@ -794,6 +863,100 @@
       }, 1000);
     }
 
+    // Render produk khusus TIPE = PO di tab Open PO (gambar + harga nett + info jadwal kirim)
+    function renderPoCatalog() {
+      const poItems = allCatalog.filter(i => String(i.tipe || "").toUpperCase() === "PO");
+      const block = document.getElementById("poCatalogBlock");
+      const grid = document.getElementById("poProductGrid");
+      const countEl = document.getElementById("poCatalogCount");
+
+      if (poItems.length === 0) {
+        block.classList.add("hidden");
+        return;
+      }
+
+      block.classList.remove("hidden");
+      countEl.textContent = `${poItems.length} item`;
+
+      grid.innerHTML = poItems.map(item => {
+        const rawStock = String(item.stok || "").toUpperCase().trim();
+        const isUnlimited = rawStock === "UNLIMITED" || rawStock === "-" || rawStock === "";
+        const stockNum = Number(rawStock) || 0;
+        const isSoldOut = !isUnlimited && stockNum <= 0;
+        const inCart = cart.find(c => c.id === item.id && c.jenis === "OPEN PO");
+        const qty = inCart ? inCart.qty : 0;
+        const rem = isUnlimited ? 999 : Math.max(0, stockNum - qty);
+
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200/90 overflow-hidden flex flex-col justify-between shadow-2xs">
+            <div>
+              <div class="relative aspect-square bg-stone-100">
+                <img src="${item.foto && item.foto !== '-' ? item.foto : 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=500&q=80'}"
+                     alt="${item.nama}"
+                     class="w-full h-full object-cover ${isSoldOut ? 'grayscale opacity-60' : ''}" />
+                <span class="absolute top-2 left-2 text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-rose-700 text-white">OPEN PO</span>
+                <span class="absolute bottom-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-md ${isSoldOut ? 'bg-rose-600 text-white' : 'bg-white/90 text-stone-800'}">
+                  ${isSoldOut ? 'SLOT PENUH' : (isUnlimited ? 'Slot PO' : 'Sisa: ' + stockNum)}
+                </span>
+              </div>
+              <div class="p-3">
+                <span class="text-[10px] font-semibold text-rose-700 uppercase">${item.kategori || "Open PO"}</span>
+                <h3 class="text-xs font-extrabold text-stone-900 mt-0.5 line-clamp-2">${item.nama}</h3>
+                <p class="text-[11px] text-stone-600 mt-1 leading-snug">${item.keterangan || "Harga Nett — Cek jadwal kirim di banner PO"}</p>
+              </div>
+            </div>
+            <div class="px-3 pb-3 pt-1">
+              <div class="flex items-baseline justify-between mb-2">
+                <span class="text-sm font-extrabold text-stone-900">${formatRp(item.harga)}</span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Nett PO</span>
+              </div>
+              ${isSoldOut ? `
+                <button disabled class="w-full py-2 rounded-xl bg-stone-100 text-stone-400 font-bold text-xs cursor-not-allowed">Slot Penuh</button>
+              ` : qty > 0 ? `
+                <div class="flex items-center justify-between bg-rose-50 border border-rose-200 rounded-xl p-1">
+                  <button onclick="updatePoCatalogQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white text-rose-700 font-extrabold text-sm">−</button>
+                  <span class="text-xs font-extrabold text-stone-900">${qty}</span>
+                  <button onclick="updatePoCatalogQty('${item.id}', 1)" ${rem <= 0 ? "disabled" : ""} class="w-7 h-7 rounded-lg bg-rose-700 text-white font-extrabold text-sm disabled:opacity-40">+</button>
+                </div>
+              ` : `
+                <button onclick="updatePoCatalogQty('${item.id}', 1)" class="w-full py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs">
+                  + Ikut Open PO
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updatePoCatalogQty(id, delta) {
+      const prod = allCatalog.find(p => p.id === id && String(p.tipe || "").toUpperCase() === "PO");
+      if (!prod) return;
+      const rawStock = String(prod.stok || "").toUpperCase().trim();
+      const isUnlimited = rawStock === "UNLIMITED" || rawStock === "-" || rawStock === "";
+      const stockNum = isUnlimited ? 999 : (Number(rawStock) || 0);
+      const idx = cart.findIndex(c => c.id === id && c.jenis === "OPEN PO");
+
+      if (idx > -1) {
+        const next = cart[idx].qty + delta;
+        if (next <= 0) cart.splice(idx, 1);
+        else if (next <= stockNum) cart[idx].qty = next;
+      } else if (delta > 0 && stockNum > 0) {
+        cart.push({
+          cartKey: "PO-" + prod.id,
+          id: prod.id,
+          nama: prod.nama,
+          jenis: "OPEN PO",
+          lokasiEvent: `OPEN PO — ${prod.kategori || "Katalog PO"}`,
+          basePrice: Number(prod.harga),
+          feePerItem: 0,
+          qty: 1
+        });
+      }
+      renderPoCatalog();
+      updateCartUI();
+    }
+
     function updateManualDropdown() {
       const sel = document.getElementById("manualEventSelect");
       const opts = [
@@ -828,12 +991,13 @@
       document.getElementById("readySection").classList.toggle("hidden", tab !== "READY");
       document.getElementById("liveSection").classList.toggle("hidden", tab !== "LIVE");
 
+      if (tab === "PO") renderPoCatalog();
       if (tab === "READY") renderReadyCatalog();
       if (tab === "LIVE") renderLiveQuickCodes();
     }
 
     function buildCategoryButtons() {
-      const readyItems = allCatalog.filter(i => i.tipe === "READY");
+      const readyItems = allCatalog.filter(i => String(i.tipe || "").toUpperCase() === "READY");
       const defaults = ["Semua", "Pakaian", "Skincare", "Mainan", "Tas & Sepatu", "Lainnya"];
       const fromData = readyItems.map(i => i.kategori).filter(Boolean);
       const uniqueCats = Array.from(new Set([...defaults, ...fromData]));
@@ -856,7 +1020,7 @@
 
     function renderReadyCatalog() {
       const kw = (document.getElementById("searchInput").value || "").toLowerCase();
-      const readyItems = allCatalog.filter(i => i.tipe === "READY");
+      const readyItems = allCatalog.filter(i => String(i.tipe || "").toUpperCase() === "READY");
       const filtered = readyItems.filter(item => {
         const matchCat = currentCategory === "Semua" || (item.kategori || "").toLowerCase() === currentCategory.toLowerCase();
         const matchKw = !kw || (item.nama || "").toLowerCase().includes(kw) || (item.keterangan || "").toLowerCase().includes(kw);
@@ -884,7 +1048,7 @@
           <div class="bg-white rounded-2xl border border-stone-200/90 overflow-hidden flex flex-col justify-between shadow-2xs">
             <div>
               <div class="relative aspect-square bg-stone-100">
-                <img src="${item.foto || 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=500&q=80'}"
+                <img src="${item.foto && item.foto !== '-' ? item.foto : 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=500&q=80'}"
                      alt="${item.nama}"
                      class="w-full h-full object-cover ${isSoldOut ? 'grayscale opacity-60' : ''}" />
                 <span class="absolute top-2 left-2 text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-emerald-600 text-white">READY</span>
@@ -923,7 +1087,7 @@
     }
 
     function updateReadyQty(id, delta) {
-      const prod = allCatalog.find(p => p.id === id && p.tipe === "READY");
+      const prod = allCatalog.find(p => p.id === id && String(p.tipe || "").toUpperCase() === "READY");
       if (!prod) return;
       const stockNum = Number(prod.stok) || 0;
       const idx = cart.findIndex(c => c.id === id && c.jenis === "READY");
@@ -949,14 +1113,15 @@
     }
 
     function renderLiveLocationButtons() {
-      document.getElementById("liveLocationButtons").innerHTML = liveLocations.map(loc => {
+      document.getElementById("liveLocationButtons").innerHTML = liveLocations.map((loc, idx) => {
         const active = selectedLiveLocation === loc;
+        const prefix = idx === 1 ? "B" : "A";
         return `
           <button onclick="selectLiveLocation('${loc.replace(/'/g, "\\'")}')"
             class="p-2.5 rounded-xl border text-left transition-all ${
               active ? "bg-rose-50 border-rose-500 text-rose-900 shadow-2xs" : "bg-stone-50 border-stone-200 text-stone-600"
             }">
-            <p class="text-[10px] font-bold uppercase tracking-wider ${active ? 'text-rose-600' : 'text-stone-400'}">Tim Belanja</p>
+            <p class="text-[10px] font-bold uppercase tracking-wider ${active ? 'text-rose-600' : 'text-stone-400'}">Tim Belanja • Kode ${prefix}</p>
             <p class="text-xs font-extrabold mt-0.5 leading-snug">${loc}</p>
           </button>
         `;
@@ -972,9 +1137,25 @@
 
     function renderLiveQuickCodes() {
       renderLiveLocationButtons();
-      const liveItems = allCatalog.filter(i => i.tipe === "LIVE");
+      const closedNotice = document.getElementById("liveClosedNotice");
       const wrapper = document.getElementById("quickCodeWrapper");
       const grid = document.getElementById("quickCodeGrid");
+      const prefixLabel = document.getElementById("activeLivePrefixLabel");
+
+      const liveOpen = isLiveSessionOpen();
+      const prefix = getActiveLivePrefix();
+      if (prefixLabel) prefixLabel.textContent = `Kode ${prefix} — ${selectedLiveLocation}`;
+
+      if (!liveOpen) {
+        closedNotice.classList.remove("hidden");
+        wrapper.classList.add("hidden");
+        return;
+      }
+
+      closedNotice.classList.add("hidden");
+      const allLiveItems = allCatalog.filter(i => String(i.tipe || "").toUpperCase() === "LIVE");
+      const filteredLive = allLiveItems.filter(i => String(i.id || "").trim().toUpperCase().startsWith(prefix));
+      const liveItems = filteredLive.length > 0 ? filteredLive : allLiveItems;
 
       if (liveItems.length === 0) {
         wrapper.classList.add("hidden");
@@ -1001,6 +1182,7 @@
                 <span class="text-[10px] font-bold text-stone-600 bg-stone-200/70 px-1.5 py-0.5 rounded">${badgeText}</span>
               </div>
               <p class="text-xs font-extrabold text-stone-900 leading-snug">${item.nama}</p>
+              ${item.keterangan ? `<p class="text-[10px] text-stone-500 mt-0.5 line-clamp-1">${item.keterangan}</p>` : ""}
               <p class="text-[10px] font-bold text-rose-700 mt-0.5">+Fee ${formatRp(calc.fee)}</p>
             </div>
 
@@ -1025,7 +1207,11 @@
     }
 
     function updateQuickLiveQty(codeId, delta) {
-      const item = allCatalog.find(i => i.id === codeId && i.tipe === "LIVE");
+      if (!isLiveSessionOpen()) {
+        renderLiveQuickCodes();
+        return;
+      }
+      const item = allCatalog.find(i => i.id === codeId && String(i.tipe || "").toUpperCase() === "LIVE");
       if (!item) return;
       const calc = calculateFee(item.harga);
       const cartKey = `${item.id}-${selectedLiveLocation}`;
@@ -1255,6 +1441,7 @@
 
     function removeCartItem(index) {
       cart.splice(index, 1);
+      renderPoCatalog();
       renderReadyCatalog();
       renderLiveQuickCodes();
       updateCartUI();
@@ -1341,10 +1528,16 @@
       checkVipBuyer();
       updateCartUI();
       document.getElementById("checkoutModal").classList.remove("hidden");
+      pushModalHistory("checkout");
     }
 
     function closeCheckoutModal() {
-      document.getElementById("checkoutModal").classList.add("hidden");
+      const el = document.getElementById("checkoutModal");
+      if (el.classList.contains("hidden")) return;
+      el.classList.add("hidden");
+      if (window.history.state && window.history.state.modal === "checkout") {
+        window.history.back();
+      }
     }
 
     function copyBcaNumber() {
@@ -1428,6 +1621,7 @@
       appliedVoucher = null;
       document.getElementById("voucherInput").value = "";
       document.getElementById("voucherMessage").textContent = "";
+      renderPoCatalog();
       renderReadyCatalog();
       renderLiveQuickCodes();
       updateCartUI();
