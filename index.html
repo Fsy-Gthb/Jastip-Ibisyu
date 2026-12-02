@@ -102,6 +102,31 @@
     </div>
   </div>
 
+  <!-- MODAL CEK STATUS & RESI PENGIRIMAN -->
+  <div id="trackOrderModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeTrackModal()" class="absolute inset-0 bg-stone-950/70 backdrop-blur-xs"></div>
+    <div class="relative bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-stone-200 card-animate space-y-3.5 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-stone-900">📦 Cek Status &amp; Resi</h3>
+          <p class="text-[11px] text-stone-500">Masukkan No. Invoice atau No. WhatsApp pemesan.</p>
+        </div>
+        <button onclick="closeTrackModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center font-bold text-sm">✕</button>
+      </div>
+
+      <div class="flex gap-2">
+        <input type="text" id="trackQueryInput" placeholder="Contoh: INV-20261201-1234 atau 0812xxx"
+          class="flex-1 border border-stone-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-rose-500" />
+        <button onclick="searchOrderStatus()" id="trackSearchBtn" type="button"
+          class="bg-stone-900 hover:bg-stone-800 text-white font-extrabold text-xs px-4 rounded-xl shrink-0">
+          Cek
+        </button>
+      </div>
+
+      <div id="trackResultContainer" class="space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
   <!-- HEADER / HERO -->
   <header class="relative bg-gradient-to-br from-stone-900 via-stone-800 to-rose-950 text-white pt-5 pb-6 px-4 rounded-b-[2rem] shadow-lg overflow-hidden">
     <div class="absolute -top-16 -right-16 w-48 h-48 bg-rose-500/20 rounded-full blur-2xl pointer-events-none"></div>
@@ -113,9 +138,15 @@
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           Basecamp: Bekasi, Jawa Barat
         </span>
-        <span id="syncStatusBadge" class="text-[11px] text-stone-300 bg-black/25 px-2.5 py-1 rounded-full">
-          Memuat katalog...
-        </span>
+        <div class="flex items-center gap-1.5">
+          <button onclick="openTrackModal()" type="button"
+            class="text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-2.5 py-1 rounded-full">
+            📦 Cek Resi
+          </button>
+          <span id="syncStatusBadge" class="text-[11px] text-stone-300 bg-black/25 px-2.5 py-1 rounded-full">
+            Memuat katalog...
+          </span>
+        </div>
       </div>
 
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
@@ -463,22 +494,26 @@
         </div>
       </div>
 
-      <!-- NOTIFIKASI UCAPAN TERIMA KASIH SETELAH BERTRANSAKSI -->
-      <div id="thankYouView" class="hidden p-6 text-center space-y-4">
-        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-extrabold shadow-xs">
+      <!-- NOTIFIKASI UCAPAN TERIMA KASIH + INVOICE & SLIP PACKING -->
+      <div id="thankYouView" class="hidden p-5 text-center space-y-3.5 overflow-y-auto max-h-[92vh]">
+        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-extrabold shadow-xs">
           ✓
         </div>
         <div>
-          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full mb-2">
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-0.5 rounded-full mb-1.5">
             Pesanan Tercatat
           </span>
-          <h3 id="thankYouTitle" class="text-lg font-extrabold text-stone-900">Terima Kasih Sudah Bertransaksi!</h3>
-          <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">
+          <h3 id="thankYouTitle" class="text-base font-extrabold text-stone-900">Terima Kasih Sudah Bertransaksi!</h3>
+          <p class="text-xs text-stone-600 mt-1 leading-relaxed">
             Pesananmu sudah masuk ke daftar rekap tim <strong>Jastip Ibisyu</strong> dan sedang diarahkan ke WhatsApp Admin untuk konfirmasi ongkir dari Bekasi.
           </p>
         </div>
 
         <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 text-left text-xs space-y-1.5">
+          <div class="flex justify-between">
+            <span class="text-stone-500">No. Invoice:</span>
+            <span id="tyInvoiceCode" class="font-extrabold text-stone-900 font-mono">-</span>
+          </div>
           <div class="flex justify-between">
             <span class="text-stone-500">Total Tagihan:</span>
             <span id="tyTotalText" class="font-extrabold text-rose-700">Rp0</span>
@@ -489,7 +524,21 @@
           </div>
         </div>
 
-        <div class="space-y-2 pt-1">
+        <div class="space-y-2 pt-0.5">
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyInvoiceText()" id="copyInvoiceBtn" type="button"
+              class="w-full bg-stone-900 hover:bg-stone-800 text-white font-extrabold text-xs py-2.5 rounded-xl shadow-xs">
+              📋 Salin Invoice
+            </button>
+            <button onclick="printInvoicePdf()" type="button"
+              class="w-full bg-rose-700 hover:bg-rose-800 text-white font-extrabold text-xs py-2.5 rounded-xl shadow-xs">
+              📄 Invoice PDF
+            </button>
+          </div>
+          <button onclick="printThermalPackingSlip()" type="button"
+            class="w-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold text-xs py-2.5 rounded-xl">
+            🖨️ Cetak Slip Packing (Thermal 58mm • Tanpa Harga)
+          </button>
           <a id="reopenWaLink" href="#" target="_blank" rel="noopener"
             class="block w-full btn-shimmer bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-3 rounded-xl shadow-md">
             Buka Kembali WhatsApp Admin
@@ -508,6 +557,7 @@
       ADMIN_WA: "6281298592917",
       BCA_NUMBER: "3690087455",
       BCA_NAME: "NAULI KAISAPITRI",
+      LOGO_URL: "", // Opsional: isi URL logo langsung (mis. link Drive uc?export=view&id=...) atau atur kolom logo_url di tab Pengaturan
       SHEET_API_URL: "https://script.google.com/macros/s/AKfycbwTrcmhL3GUahRk-EYu5rzUXfVlKOmkxYsZDJ4GrP4WnkwtEA5AkWz2AgeMy_1lefn7eA/exec"
     };
 
@@ -564,9 +614,37 @@
     let appliedVoucher = null;
     let currentVipBadge = "";
     let autoSlideTimer = null;
+    let lastInvoiceData = null;
 
     function formatRp(num) {
       return "Rp" + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function generateInvoiceCode() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      const suffix = String(d.getTime()).slice(-4);
+      return `INV-${y}${m}${day}-${suffix}`;
+    }
+
+    function formatDateTimeId(dateObj) {
+      const d = dateObj || new Date();
+      const day = String(d.getDate()).padStart(2, "0");
+      const mon = String(d.getMonth() + 1).padStart(2, "0");
+      const yr = d.getFullYear();
+      const hr = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      return `${day}/${mon}/${yr} ${hr}:${min}`;
     }
 
     function calculateFee(price) {
@@ -582,7 +660,6 @@
       return { fee: Math.round(p * 0.10), note: "Est. 10% (≥400rb)" };
     }
 
-    // Cek apakah sesi Live masih buka berdasarkan sedang_live dan jam_tutup_live
     function isLiveSessionOpen() {
       const flag = String(appSettings.sedang_live || "").toUpperCase().trim();
       if (flag !== "YA") return false;
@@ -594,14 +671,12 @@
       return true;
     }
 
-    // Awalan kode per tim Live: Tim 1 (live_1) = "A", Tim 2 (live_2) = "B"
     function getActiveLivePrefix() {
       const idx = liveLocations.indexOf(selectedLiveLocation);
       if (idx === 1) return "B";
       return "A";
     }
 
-    // Dukungan tombol Back HP agar menutup modal dulu sebelum keluar halaman
     function pushModalHistory(modalName) {
       if (!window.history.state || window.history.state.modal !== modalName) {
         window.history.pushState({ modal: modalName }, "");
@@ -611,8 +686,13 @@
     window.addEventListener("popstate", () => {
       const checkoutEl = document.getElementById("checkoutModal");
       const popupEl = document.getElementById("livePopupModal");
+      const trackEl = document.getElementById("trackOrderModal");
       if (checkoutEl && !checkoutEl.classList.contains("hidden")) {
         checkoutEl.classList.add("hidden");
+        return;
+      }
+      if (trackEl && !trackEl.classList.contains("hidden")) {
+        trackEl.classList.add("hidden");
         return;
       }
       if (popupEl && !popupEl.classList.contains("hidden")) {
@@ -685,6 +765,12 @@
       const params = new URLSearchParams(window.location.search);
       const liveParam = params.get("live");
       const kodeParam = params.get("kode");
+      const cekParam = params.get("cek") || params.get("invoice");
+
+      if (cekParam) {
+        openTrackModal(cekParam);
+        return;
+      }
 
       if (liveParam) {
         const matchedLoc = liveLocations.find(l => l.toLowerCase().includes(liveParam.toLowerCase()));
@@ -863,7 +949,6 @@
       }, 1000);
     }
 
-    // Render produk khusus TIPE = PO di tab Open PO (gambar + harga nett + info jadwal kirim)
     function renderPoCatalog() {
       const poItems = allCatalog.filter(i => String(i.tipe || "").toUpperCase() === "PO");
       const block = document.getElementById("poCatalogBlock");
@@ -1547,6 +1632,344 @@
       setTimeout(() => { btn.textContent = "Salin Rek"; }, 2000);
     }
 
+    function copyInvoiceText() {
+      if (!lastInvoiceData) return;
+      const d = lastInvoiceData;
+      const text =
+        `🧾 *INVOICE JASTIP IBISYU*\n` +
+        `No. Invoice: ${d.invoiceCode}\n` +
+        `Tanggal: ${d.tanggal}\n` +
+        `Nama: ${d.nama}\n` +
+        `No. WA: ${d.wa}\n` +
+        `Alamat: ${d.alamat}\n` +
+        `Kategori: ${d.jenisLokasi}\n` +
+        `------------------------------\n` +
+        `${d.rincianItemsText}\n` +
+        `------------------------------\n` +
+        `*Total Tagihan:* ${formatRp(d.grandTotal)} _(belum ongkir dari Bekasi)_\n` +
+        `*Transfer BCA:* ${CONFIG.BCA_NUMBER} a.n. ${CONFIG.BCA_NAME}`;
+
+      navigator.clipboard.writeText(text);
+      const btn = document.getElementById("copyInvoiceBtn");
+      if (btn) {
+        btn.textContent = "Tersalin ✓";
+        setTimeout(() => { btn.textContent = "📋 Salin Invoice"; }, 2000);
+      }
+    }
+
+    function printInvoicePdf() {
+      if (!lastInvoiceData) return;
+      const d = lastInvoiceData;
+      const logoUrl = String(appSettings.logo_url || CONFIG.LOGO_URL || "").trim();
+
+      const rowsHtml = d.items.map((item, idx) => {
+        const unitPrice = item.basePrice + item.feePerItem;
+        const sub = unitPrice * item.qty;
+        return `
+          <tr>
+            <td style="padding:8px;border-bottom:1px solid #e7e5e4;">${idx + 1}</td>
+            <td style="padding:8px;border-bottom:1px solid #e7e5e4;">
+              <strong>${escapeHtml(item.nama)}</strong><br/>
+              <span style="font-size:11px;color:#57534e;">${escapeHtml(item.lokasiEvent)}</span>
+            </td>
+            <td style="padding:8px;border-bottom:1px solid #e7e5e4;text-align:center;">${item.qty}</td>
+            <td style="padding:8px;border-bottom:1px solid #e7e5e4;text-align:right;">${formatRp(unitPrice)}</td>
+            <td style="padding:8px;border-bottom:1px solid #e7e5e4;text-align:right;font-weight:700;">${formatRp(sub)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const printWin = window.open("", "_blank", "width=820,height=920");
+      if (!printWin) {
+        alert("Izinkan popup browser untuk menyimpan atau mencetak Invoice PDF.");
+        return;
+      }
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Invoice ${escapeHtml(d.invoiceCode)} - Jastip Ibisyu</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #1c1917; padding: 28px; max-width: 720px; margin: auto; }
+            .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1c1917; padding-bottom: 14px; margin-bottom: 18px; gap: 12px; }
+            .brand-wrap { display: flex; align-items: center; gap: 12px; }
+            .brand-logo { width: 52px; height: 52px; object-fit: contain; border-radius: 10px; }
+            .brand { font-size: 22px; font-weight: 800; margin: 0; }
+            .sub { font-size: 12px; color: #57534e; margin-top: 4px; line-height: 1.4; }
+            .inv-box { text-align: right; font-size: 12px; line-height: 1.5; }
+            .grid { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 18px; font-size: 12px; background: #fafaf9; padding: 12px; border-radius: 8px; border: 1px solid #e7e5e4; line-height: 1.5; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 16px; }
+            th { background: #1c1917; color: #fff; padding: 8px; text-align: left; }
+            .summary { width: 290px; margin-left: auto; font-size: 12px; }
+            .summary div { display: flex; justify-content: space-between; padding: 4px 0; }
+            .total { font-size: 15px; font-weight: 800; color: #be123c; border-top: 2px solid #1c1917; padding-top: 8px !important; margin-top: 4px; }
+            .bank { margin-top: 20px; padding: 12px; border: 1px solid #93c5fd; background: #eff6ff; border-radius: 8px; font-size: 12px; line-height: 1.5; }
+            @media print { body { padding: 10px; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="brand-wrap">
+              ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="Logo Jastip Ibisyu" class="brand-logo" onerror="this.style.display='none'" />` : ""}
+              <div>
+                <p class="brand">JASTIP IBISYU</p>
+                <p class="sub">Trusted, Affordable &amp; Warehouse Sale Brand<br/>Basecamp Pengiriman: Bekasi, Jawa Barat</p>
+              </div>
+            </div>
+            <div class="inv-box">
+              <strong style="font-size:15px;">INVOICE</strong><br/>
+              No: <strong>${escapeHtml(d.invoiceCode)}</strong><br/>
+              Tanggal: ${escapeHtml(d.tanggal)}
+            </div>
+          </div>
+
+          <div class="grid">
+            <div>
+              <strong>Kepada Yth:</strong><br/>
+              ${escapeHtml(d.nama)}<br/>
+              WA: ${escapeHtml(d.wa)}<br/>
+              Alamat: ${escapeHtml(d.alamat)}
+            </div>
+            <div style="text-align:right;">
+              <strong>Kategori Order:</strong><br/>
+              ${escapeHtml(d.jenisLokasi)}
+              ${d.catatan ? `<br/><br/><em>Catatan: ${escapeHtml(d.catatan)}</em>` : ""}
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width:32px;">No</th>
+                <th>Deskripsi Barang &amp; Event</th>
+                <th style="width:50px;text-align:center;">Qty</th>
+                <th style="width:110px;text-align:right;">Harga + Fee</th>
+                <th style="width:115px;text-align:right;">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+
+          <div class="summary">
+            <div><span>Subtotal:</span><span>${formatRp(d.rawSubtotal)}</span></div>
+            ${d.finalDiscount > 0 ? `<div style="color:#047857;font-weight:700;"><span>Potongan (${escapeHtml(d.discountSource)}):</span><span>-${formatRp(d.finalDiscount)}</span></div>` : ""}
+            <div class="total"><span>Total Tagihan:</span><span>${formatRp(d.grandTotal)}</span></div>
+            <p style="font-size:11px;color:#57534e;text-align:right;margin-top:4px;">*Belum termasuk ongkir dari Bekasi</p>
+          </div>
+
+          <div class="bank">
+            <strong>Metode Pembayaran (Transfer Bank BCA):</strong><br/>
+            No. Rekening: <strong>${CONFIG.BCA_NUMBER}</strong> a.n. <strong>${CONFIG.BCA_NAME}</strong>
+          </div>
+
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
+
+    // Slip Packing Thermal 58mm TANPA harga & total (khusus pengecekan packing di Bekasi)
+    function printThermalPackingSlip() {
+      if (!lastInvoiceData) return;
+      const d = lastInvoiceData;
+
+      const itemsHtml = d.items.map((item, idx) => `
+        <div style="padding:5px 0;border-bottom:1px dashed #000;">
+          <div style="font-weight:700;">[ ] ${idx + 1}. ${escapeHtml(item.nama)} (x${item.qty})</div>
+          <div style="font-size:10px;">${escapeHtml(item.lokasiEvent)}</div>
+        </div>
+      `).join("");
+
+      const printWin = window.open("", "_blank", "width=360,height=640");
+      if (!printWin) {
+        alert("Izinkan popup browser untuk mencetak Slip Packing Thermal.");
+        return;
+      }
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Slip Packing ${escapeHtml(d.invoiceCode)}</title>
+          <style>
+            @page { size: 58mm auto; margin: 2mm; }
+            body {
+              font-family: 'Courier New', monospace;
+              width: 52mm;
+              margin: 0 auto;
+              padding: 4px;
+              color: #000;
+              font-size: 11px;
+              line-height: 1.35;
+            }
+            .center { text-align: center; }
+            .divider { border-top: 1px dashed #000; margin: 6px 0; }
+            .bold { font-weight: 700; }
+          </style>
+        </head>
+        <body>
+          <div class="center">
+            <div class="bold" style="font-size:13px;">JASTIP IBISYU</div>
+            <div style="font-size:10px;">SLIP PACKING • BEKASI</div>
+          </div>
+          <div class="divider"></div>
+          <div><span class="bold">No:</span> ${escapeHtml(d.invoiceCode)}</div>
+          <div><span class="bold">Tgl:</span> ${escapeHtml(d.tanggal)}</div>
+          <div class="divider"></div>
+          <div class="bold">PENERIMA:</div>
+          <div>${escapeHtml(d.nama)}</div>
+          <div>WA: ${escapeHtml(d.wa)}</div>
+          <div style="font-size:10px;margin-top:2px;">${escapeHtml(d.alamat)}</div>
+          <div class="divider"></div>
+          <div class="bold">CEK BARANG (${d.totalQty} PCS):</div>
+          ${itemsHtml}
+          ${d.catatan ? `<div style="margin-top:5px;"><span class="bold">Catatan:</span> ${escapeHtml(d.catatan)}</div>` : ""}
+          <div class="divider"></div>
+          <div class="center" style="font-size:10px;">
+            Terima kasih sudah belanja<br/>di Jastip Ibisyu!
+          </div>
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
+
+    function saveOrderHistoryLocal(orderObj) {
+      try {
+        const list = JSON.parse(localStorage.getItem("ibisyu_order_history") || "[]");
+        list.unshift(orderObj);
+        localStorage.setItem("ibisyu_order_history", JSON.stringify(list.slice(0, 15)));
+      } catch (e) {}
+    }
+
+    function openTrackModal(prefillQuery) {
+      const input = document.getElementById("trackQueryInput");
+      if (prefillQuery) {
+        input.value = prefillQuery;
+      } else if (!input.value) {
+        try {
+          const saved = JSON.parse(localStorage.getItem("ibisyu_customer") || "{}");
+          if (saved.wa) input.value = saved.wa;
+        } catch (e) {}
+      }
+      document.getElementById("trackOrderModal").classList.remove("hidden");
+      pushModalHistory("trackOrder");
+      if (input.value.trim()) {
+        searchOrderStatus();
+      } else {
+        renderLocalOrdersFallback("");
+      }
+    }
+
+    function closeTrackModal() {
+      const el = document.getElementById("trackOrderModal");
+      if (el.classList.contains("hidden")) return;
+      el.classList.add("hidden");
+      if (window.history.state && window.history.state.modal === "trackOrder") {
+        window.history.back();
+      }
+    }
+
+    function renderLocalOrdersFallback(query) {
+      const container = document.getElementById("trackResultContainer");
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem("ibisyu_order_history") || "[]");
+      } catch (e) {}
+
+      const q = (query || "").trim().toLowerCase();
+      const filtered = q
+        ? list.filter(o =>
+            String(o.invoiceCode || "").toLowerCase().includes(q) ||
+            String(o.wa || "").replace(/\D/g, "").includes(q.replace(/\D/g, "") || "__none__")
+          )
+        : list;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 text-center text-stone-600">
+            <p class="font-bold text-stone-800">Belum ada riwayat pesanan yang cocok di perangkat ini.</p>
+            <p class="text-[11px] mt-1">Pastikan No. Invoice atau No. WA benar, atau hubungi WhatsApp Admin Jastip Ibisyu untuk cek resi terbaru.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(o => `
+        <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold font-mono text-stone-900">${escapeHtml(o.invoiceCode)}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+              ${escapeHtml(o.status || "MENUNGGU KONFIRMASI ONGKIR")}
+            </span>
+          </div>
+          <p class="text-[11px] text-stone-500">${escapeHtml(o.tanggal)} • ${escapeHtml(o.nama)}</p>
+          <p class="text-[11px] text-stone-700 whitespace-pre-line">${escapeHtml(o.rincianItemsText)}</p>
+          <div class="pt-1.5 border-t border-stone-200 flex items-center justify-between">
+            <span class="font-bold text-rose-700">Total: ${formatRp(o.grandTotal)}</span>
+            <span class="text-[11px] font-bold text-stone-700">Resi: ${escapeHtml(o.noResi || "Belum diinput")}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function searchOrderStatus() {
+      const q = (document.getElementById("trackQueryInput").value || "").trim();
+      const container = document.getElementById("trackResultContainer");
+      const btn = document.getElementById("trackSearchBtn");
+
+      if (!q) {
+        renderLocalOrdersFallback("");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "...";
+      container.innerHTML = `<p class="text-center text-stone-500 py-3">Mencari data pesanan...</p>`;
+
+      if (CONFIG.SHEET_API_URL) {
+        try {
+          const url = `${CONFIG.SHEET_API_URL}?action=cek_pesanan&q=${encodeURIComponent(q)}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && data.status === "sukses" && Array.isArray(data.pesanan) && data.pesanan.length > 0) {
+            container.innerHTML = data.pesanan.map(p => `
+              <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-extrabold font-mono text-stone-900">${escapeHtml(p.no_invoice || "-")}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">
+                    ${escapeHtml(p.status || "DIPROSES")}
+                  </span>
+                </div>
+                <p class="text-[11px] text-stone-500">${escapeHtml(p.waktu || "")} • ${escapeHtml(p.nama || "")}</p>
+                <p class="text-[11px] text-stone-700 whitespace-pre-line">${escapeHtml(p.rincian || "")}</p>
+                <div class="pt-1.5 border-t border-stone-200 flex items-center justify-between">
+                  <span class="font-bold text-rose-700">Total: ${formatRp(p.total || 0)}</span>
+                  <span class="text-[11px] font-extrabold text-blue-900">Resi: ${escapeHtml(p.no_resi || "Menunggu kirim dari Bekasi")}</span>
+                </div>
+              </div>
+            `).join("");
+            btn.disabled = false;
+            btn.textContent = "Cek";
+            return;
+          }
+        } catch (e) {}
+      }
+
+      renderLocalOrdersFallback(q);
+      btn.disabled = false;
+      btn.textContent = "Cek";
+    }
+
     async function submitOrder() {
       const nama = document.getElementById("custName").value.trim();
       const wa = document.getElementById("custWa").value.trim();
@@ -1566,13 +1989,15 @@
       btn.disabled = true;
       btn.textContent = "Menyimpan Pesanan...";
 
+      const invoiceCode = generateInvoiceCode();
+      const tanggalStr = formatDateTimeId(new Date());
       const totals = computeTotals();
       const jenisLokasi = Array.from(new Set(cart.map(i => i.lokasiEvent))).join(" + ");
       const notes = [];
       if (totals.finalDiscount > 0) notes.push(`${totals.discountSource}: -${formatRp(totals.finalDiscount)}`);
       if (currentVipBadge) notes.push(`Status: ${currentVipBadge}`);
 
-      const rincianText =
+      const rincianItemsText =
         cart.map((item, i) => {
           const sub = (item.basePrice + item.feePerItem) * item.qty;
           const infoFee = item.feePerItem > 0 ? ` [Barang ${formatRp(item.basePrice)} + Fee ${formatRp(item.feePerItem)}]` : ` [Harga Nett]`;
@@ -1581,6 +2006,28 @@
         (notes.length > 0 ? `\nInfo: ${notes.join(" | ")}` : "") +
         (catatan ? `\nCatatan: ${catatan}` : "");
 
+      const rincianForSheet = `No. Invoice: ${invoiceCode}\n${rincianItemsText}`;
+
+      lastInvoiceData = {
+        invoiceCode,
+        tanggal: tanggalStr,
+        nama: currentVipBadge ? `${nama} (${currentVipBadge})` : nama,
+        wa,
+        alamat,
+        catatan,
+        jenisLokasi,
+        items: cart.map(item => ({ ...item })),
+        totalQty: totals.totalQty,
+        rawSubtotal: totals.rawSubtotal,
+        finalDiscount: totals.finalDiscount,
+        discountSource: totals.discountSource,
+        grandTotal: totals.grandTotal,
+        rincianItemsText,
+        status: "MENUNGGU PEMBAYARAN / ONGKIR",
+        noResi: ""
+      };
+      saveOrderHistoryLocal(lastInvoiceData);
+
       if (CONFIG.SHEET_API_URL) {
         try {
           await fetch(CONFIG.SHEET_API_URL, {
@@ -1588,10 +2035,11 @@
             mode: "no-cors",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              nama: currentVipBadge ? `${nama} (${currentVipBadge})` : nama,
+              no_invoice: invoiceCode,
+              nama: lastInvoiceData.nama,
               wa: wa,
               alamat: alamat,
-              rincian: rincianText,
+              rincian: rincianForSheet,
               total: totals.grandTotal,
               jenisLokasi: jenisLokasi,
               items: cart
@@ -1603,13 +2051,14 @@
       }
 
       const waMessage =
-        `Halo *Jastip Ibisyu*! Saya mau konfirmasi pesanan:\n\n` +
+        `Halo *Jastip Ibisyu*! Saya mau konfirmasi pesanan (*${invoiceCode}*):\n\n` +
         (currentVipBadge ? `*Member:* ${currentVipBadge}\n` : "") +
+        `*No. Invoice:* ${invoiceCode}\n` +
         `*Kategori Rekap:* ${jenisLokasi}\n` +
         `*Nama:* ${nama}\n` +
         `*No. WA:* ${wa}\n` +
         `*Alamat:* ${alamat}\n` +
-        `\n*Rincian Pesanan:*\n${rincianText}\n\n` +
+        `\n*Rincian Pesanan:*\n${rincianItemsText}\n\n` +
         `*Total Tagihan:* ${formatRp(totals.grandTotal)} _(belum ongkir dari Bekasi)_\n` +
         `*Transfer Pembayaran:* BCA ${CONFIG.BCA_NUMBER} a.n. ${CONFIG.BCA_NAME}\n\n` +
         `Mohon info total + ongkirnya ya kak. Terima kasih!`;
@@ -1627,6 +2076,7 @@
       updateCartUI();
 
       document.getElementById("thankYouTitle").textContent = `Terima Kasih, ${nama}!`;
+      document.getElementById("tyInvoiceCode").textContent = invoiceCode;
       document.getElementById("tyTotalText").textContent = formatRp(totals.grandTotal);
       document.getElementById("reopenWaLink").href = waUrl;
       document.getElementById("checkoutFormView").classList.add("hidden");
