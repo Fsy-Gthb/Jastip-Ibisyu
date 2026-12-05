@@ -161,6 +161,54 @@
       header { padding-bottom: 2rem !important; }
     }
 
+  
+    
+    /* MOBILE WIDTH / OVERFLOW REFINEMENT */
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden !important;
+    }
+    body { position: relative; }
+    header, main {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    header > div, main {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+    header .flex.items-center.justify-between.gap-2.mb-3 {
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    header .flex.items-center.justify-between.gap-2.mb-3 > span:first-child {
+      min-width: 0;
+      max-width: 100%;
+      white-space: normal;
+    }
+    header h1, header p, main h2, main h3 {
+      overflow-wrap: anywhere;
+    }
+    .po-swipe-container, .po-swipe-slide,
+    #poCardsContainer, #productGrid, #poProductGrid {
+      min-width: 0;
+      max-width: 100%;
+    }
+    main img {
+      max-width: 100%;
+    }
+    @media (max-width: 480px) {
+      header { padding-left: 1rem !important; padding-right: 1rem !important; }
+      header > div { width: 100% !important; }
+      main { padding-left: 1rem !important; padding-right: 1rem !important; }
+      header .flex.items-center.justify-between.gap-2.mb-3 > div {
+        flex-wrap: wrap;
+      }
+      .tab-main { min-width: 0; overflow-wrap: anywhere; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen safe-pb selection:bg-rose-200 selection:text-rose-900">
