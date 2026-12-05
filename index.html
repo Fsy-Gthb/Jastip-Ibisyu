@@ -320,6 +320,71 @@ html,body{width:100%;max-width:100%;overflow-x:clip!important}
  .ib-actions .ib-btn{font-size:10px!important}
 }
 
+
+/* PRODUCT CARD + CHECKOUT POLISH */
+#poProductGrid>*,#productGrid>*{
+  background:#fffefa!important;border:1px solid #e3e9e1!important;
+  border-radius:20px!important;overflow:hidden!important;
+  box-shadow:0 8px 24px rgba(35,75,59,.07)!important;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+#poProductGrid>*>div:first-child>div:first-child,
+#productGrid>*>div:first-child>div:first-child{background:#e8eee7!important}
+#poProductGrid img,#productGrid img{
+  display:block;width:100%;aspect-ratio:1/1;object-fit:cover;
+}
+#poProductGrid [class*="bg-rose-700"],#productGrid [class*="bg-rose-700"]{
+  background:#234b3b!important;
+}
+#poProductGrid [class*="text-rose-700"],#productGrid [class*="text-rose-700"]{
+  color:#315d49!important;
+}
+#poProductGrid button,#productGrid button{
+  border-radius:12px!important;font-weight:800!important;
+}
+#checkoutModal{z-index:70!important}
+#checkoutModal>div:nth-child(2){
+  background:#fffefa!important;border:1px solid #e2e9e0!important;
+  box-shadow:0 -16px 48px rgba(22,45,33,.22)!important;
+}
+#checkoutModal h3{color:#234b3b!important;letter-spacing:-.3px}
+#checkoutModal #checkoutEventBadge{color:#52745d!important}
+#checkoutModal input,#checkoutModal textarea,#checkoutModal select{
+  width:100%;background:#fff!important;border:1px solid #d9e2d7!important;
+  border-radius:12px!important;padding:12px!important;font-size:12px!important;
+}
+#checkoutModal input:focus,#checkoutModal textarea:focus,#checkoutModal select:focus{
+  border-color:#315d49!important;box-shadow:0 0 0 3px rgba(169,187,165,.28)!important;
+}
+#checkoutModal #cartItemsList>div{
+  background:#f3f6f0!important;border:1px solid #e2e9df!important;border-radius:13px!important;padding:11px!important;
+}
+#checkoutModal .bg-amber-50\/70{
+  background:#f1f5ed!important;border-color:#dce7d8!important;
+}
+#checkoutModal .bg-stone-50{
+  background:#f7f8f4!important;border-color:#e2e9df!important;
+}
+#checkoutModal .bg-blue-50,#checkoutModal .bg-blue-100{
+  background:#edf3f5!important;
+}
+#checkoutModal button#submitOrderBtn{
+  background:#234b3b!important;color:white!important;border-radius:14px!important;
+  padding:14px!important;box-shadow:0 8px 18px rgba(35,75,59,.16)!important;
+}
+#checkoutModal button[onclick="applyVoucherCode()"]{
+  background:#234b3b!important;color:white!important;
+}
+@media(max-width:760px){
+ #checkoutModal>div:nth-child(2){
+   left:0!important;right:0!important;bottom:0!important;width:100%!important;
+   max-width:none!important;max-height:94dvh!important;border-radius:24px 24px 0 0!important;
+ }
+ #checkoutModal #checkoutFormView{max-height:94dvh!important}
+ #checkoutModal .p-5.overflow-y-auto{padding:16px!important}
+ #checkoutModal .px-5.pt-4{padding-left:16px!important;padding-right:16px!important}
+}
+
 </style>
 </head>
 <body class="min-h-screen safe-pb selection:bg-rose-200 selection:text-rose-900">
