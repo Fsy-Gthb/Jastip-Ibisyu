@@ -209,7 +209,78 @@
       .tab-main { min-width: 0; overflow-wrap: anywhere; }
     }
 
-  </style>
+  
+/* FULL VISUAL REDESIGN — PREMIUM JASTIP STORE */
+:root{--ib-forest:#234B3B;--ib-sage:#A9BBA5;--ib-cream:#F7F5ED;--ib-white:#FFFEFA;--ib-ink:#26332D;--ib-muted:#718078;--ib-line:#E5E9E2;--ib-soft:#E9F0E8}
+html,body{margin:0!important;width:100%;max-width:100%;overflow-x:hidden!important;background:var(--ib-cream)!important;color:var(--ib-ink)!important;font-family:'Plus Jakarta Sans',sans-serif}
+.ib-shell{max-width:1120px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+.ib-topline{background:#18392D;color:#dfe9df;font-size:11px;padding:10px 0}
+.ib-topline-inner{display:flex;justify-content:space-between;gap:12px}
+.ib-header{background:linear-gradient(120deg,#234B3B 0%,#315D49 65%,#456B56 100%)!important;color:white;padding:0 0 28px!important;border-radius:0 0 30px 30px!important;box-shadow:0 12px 32px #234b3b20!important}
+.ib-nav{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:20px 0;border-bottom:1px solid #ffffff24}
+.ib-brand{font-size:24px;font-weight:900;letter-spacing:-1px;color:white;text-decoration:none;white-space:nowrap}
+.ib-brand span{color:#C9D8C5}
+.ib-navlinks{display:flex;gap:22px}
+.ib-navlinks a{font-size:12px;color:#edf4ed;text-decoration:none;font-weight:700}
+.ib-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ib-btn{border:0;border-radius:12px;padding:11px 15px;font-size:11px;font-weight:800;cursor:pointer}
+.ib-btn-white{background:var(--ib-white);color:var(--ib-forest)}
+.ib-btn-glass{background:#ffffff18;border:1px solid #ffffff55;color:white}
+.ib-sync{font-size:10px;color:#c7dfce;background:#163b2c;border-radius:20px;padding:8px 11px}
+.ib-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;padding:42px 0 30px}
+.ib-eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:900;color:#d8e6d5}
+.ib-hero h1{font-size:clamp(36px,5vw,58px);line-height:1.06;letter-spacing:-2px;margin:13px 0;color:white}
+.ib-hero h1 em{font-style:normal;color:#C9D8C5}
+.ib-hero-copy>p{font-size:14px;line-height:1.8;color:#e1ebe2;max-width:520px}
+.ib-hero-cta{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.ib-trust-points{display:flex;gap:16px;flex-wrap:wrap;margin-top:24px;color:#d8e6d5;font-size:10px;font-weight:700}
+.ib-hero-art{min-height:230px;border-radius:26px;background:linear-gradient(145deg,#ffffff20,#ffffff0a);border:1px solid #ffffff38;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;overflow:hidden}
+.ib-art-orbit{position:absolute;width:220px;height:220px;border:1px solid #ffffff30;border-radius:50%;box-shadow:0 0 0 25px #ffffff09,0 0 0 50px #ffffff06}
+.ib-shopping-illustration{position:relative;display:flex;gap:12px;align-items:center;font-size:48px;filter:drop-shadow(0 10px 12px #10291e40)}
+.ib-shopping-illustration span:nth-child(2){font-size:62px;transform:translateY(-9px)}
+.ib-hero-art strong,.ib-hero-art small{position:relative}
+.ib-hero-art strong{font-size:14px;margin-top:12px}.ib-hero-art small{font-size:10px;color:#d9e6d5;margin-top:4px}
+.ib-live-banner{display:flex;align-items:center;gap:10px;background:#a9bba5;color:#18392d;padding:11px 14px;border-radius:14px;margin:8px 0 18px}
+.ib-live-banner p{margin:0;font-size:12px;font-weight:900;flex:1}.ib-live-banner button{border:0;background:#234b3b;color:white;border-radius:9px;padding:8px 11px;font-size:10px;font-weight:800}
+.ib-live-dot{width:9px;height:9px;border-radius:50%;background:#1d8b5b;box-shadow:0 0 0 5px #ffffff70}
+.ib-po-highlight{border:1px solid #ffffff3b;background:#ffffff12;border-radius:20px;padding:17px 18px}
+.ib-highlight-heading{display:flex;align-items:center;justify-content:space-between;color:#dbe8d8;font-size:10px;font-weight:900;letter-spacing:1.5px;margin-bottom:12px}
+.ib-dots{display:flex;gap:5px}
+.ib-po-slider{border-radius:12px}
+main{max-width:1120px!important;width:100%;padding:28px 24px 65px!important;margin:0 auto!important;box-sizing:border-box}
+main>div:first-child{background:#e9f0e8!important;border:1px solid #d5e2d3!important;border-radius:15px!important;padding:13px 16px!important}
+main .grid.grid-cols-3.gap-1\.5{background:#e8ece5!important;border:1px solid #dce5da;padding:6px!important;border-radius:15px!important}
+.tab-main{border-radius:11px!important;padding:12px 10px!important;font-size:12px!important}
+.tab-main.active{background:var(--ib-forest)!important;color:white!important;box-shadow:0 3px 10px #234b3b22!important}
+main section[id="poListSection"],main section[id="readySection"],main section[id="liveSection"],main section.bg-white{background:transparent!important}
+main section#poListSection>div:first-child h2,main section h2{font-size:19px!important;letter-spacing:-.5px}
+#poProductGrid,#productGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:15px!important}
+#poProductGrid>*,#productGrid>*{border-radius:17px!important;overflow:hidden;box-shadow:0 6px 20px #26332d0b!important}
+main [class*="bg-white rounded-2xl"],main [class*="bg-white rounded-3xl"]{border:1px solid var(--ib-line)!important;border-radius:18px!important;box-shadow:0 5px 18px #243c2d08!important}
+main [class*="border-stone-"],#checkoutModal [class*="border-stone-"]{border-color:var(--ib-line)!important}
+main [class*="text-rose-"],#checkoutModal [class*="text-rose-"]{color:var(--ib-forest)!important}
+main [class*="bg-rose-"],#checkoutModal [class*="bg-rose-"]{background-color:#e8eee5!important}
+main [class*="border-rose-"],#checkoutModal [class*="border-rose-"]{border-color:#c8d7c5!important}
+main button[class*="bg-stone-900"],main button[class*="bg-rose-600"],#checkoutModal button[class*="bg-rose-"]{background:var(--ib-forest)!important;color:white!important}
+input,select,textarea{border-color:#d8e0d5!important;border-radius:11px!important}
+input:focus,select:focus,textarea:focus{border-color:var(--ib-forest)!important;box-shadow:0 0 0 3px #a9bba540!important;outline:none!important}
+#floatingCartBar{background:#fffefaF2!important;border-top:1px solid var(--ib-line)!important;box-shadow:0 -8px 25px #26332d12!important}
+#floatingCartBar button{background:var(--ib-forest)!important}
+@media(max-width:760px){
+ .ib-shell{padding:0 16px}.ib-topline-inner span:last-child{display:none}
+ .ib-nav{flex-wrap:wrap;gap:12px;padding:15px 0}.ib-navlinks{order:3;width:100%;justify-content:space-between;gap:8px}
+ .ib-navlinks a{font-size:10px}.ib-actions{margin-left:auto}.ib-sync{display:none}
+ .ib-hero{grid-template-columns:1fr;gap:20px;padding:30px 0 22px}
+ .ib-hero h1{font-size:39px}.ib-hero-art{min-height:145px}
+ .ib-shopping-illustration{font-size:34px}.ib-shopping-illustration span:nth-child(2){font-size:44px}
+ .ib-trust-points{gap:8px 13px;font-size:9px}
+ .ib-po-highlight{padding:13px}.ib-highlight-heading{font-size:9px}
+ main{padding:22px 16px 60px!important}
+ #poProductGrid,#productGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+}
+@media(max-width:380px){.ib-brand{font-size:21px}.ib-btn{padding:9px 10px}.ib-hero h1{font-size:34px}.ib-navlinks a{font-size:9px}}
+
+</style>
 </head>
 <body class="min-h-screen safe-pb selection:bg-rose-200 selection:text-rose-900">
 
@@ -260,64 +331,57 @@
   </div>
 
   <!-- HEADER / HERO -->
-  <header class="relative bg-gradient-to-br from-stone-900 via-stone-800 to-rose-950 text-white pt-5 pb-6 px-4 rounded-b-[2rem] shadow-lg overflow-hidden">
-    <div class="absolute -top-16 -right-16 w-48 h-48 bg-rose-500/20 rounded-full blur-2xl pointer-events-none"></div>
-    <div class="absolute -bottom-16 -left-16 w-48 h-48 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
-
-    <div class="max-w-xl mx-auto relative z-10">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/10 border border-white/15 px-3 py-1 rounded-full backdrop-blur-sm animate-float">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          Basecamp: Bekasi, Jawa Barat
-        </span>
-        <div class="flex items-center gap-1.5">
-          <button onclick="openTrackModal()" type="button"
-            class="text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-2.5 py-1 rounded-full">
-            📦 Cek Resi
-          </button>
-          <span id="syncStatusBadge" class="text-[11px] text-stone-300 bg-black/25 px-2.5 py-1 rounded-full">
-            Memuat katalog...
-          </span>
-        </div>
-      </div>
-
-      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-        Jastip <span class="text-rose-300">Ibisyu</span>
-      </h1>
-      <p class="text-xs sm:text-sm text-stone-300 mt-1 font-medium">
-        Jastip Trusted, Affordable &amp; Warehouse Sale Brand
-      </p>
-
-      <!-- BANNER LIVE RINGKAS -->
-      <div id="liveBanner" class="hidden mt-3.5 bg-gradient-to-r from-rose-600 to-amber-600 p-2.5 rounded-2xl border border-white/20 shadow-md">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="relative flex h-2.5 w-2.5 shrink-0">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
-            </span>
-            <p id="liveBannerText" class="text-[11px] font-bold text-white truncate">Sedang Live Shopping!</p>
-          </div>
-          <button onclick="setMainTab('LIVE')" class="shrink-0 bg-white text-rose-700 font-extrabold text-[11px] px-2.5 py-1 rounded-lg">
-            Tap Kode Live →
-          </button>
-        </div>
-      </div>
-
-      <!-- TOUCH-SWIPE MULTI-PO TIMER SLIDER -->
-      <div class="mt-3.5 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-200 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
-            Sorotan Open PO (Geser Jari ↔)
-          </span>
-          <div id="poDots" class="flex items-center gap-1"></div>
-        </div>
-
-        <div id="poSwipeContainer" class="po-swipe-container rounded-xl"></div>
-      </div>
+  <!-- REDESIGNED STORE HEADER -->
+  <div class="ib-topline">
+    <div class="ib-shell ib-topline-inner">
+      <span>✦ Jastip terpercaya • Update katalog berkala</span>
+      <span>Basecamp: Bekasi, Jawa Barat</span>
     </div>
-  </header>
+  </div>
+  <header class="ib-header">
+    <div class="ib-shell">
+      <nav class="ib-nav">
+        <a class="ib-brand" href="#" aria-label="Jastip Ibisyu">Jastip <span>Ibisyu.</span></a>
+        <div class="ib-navlinks">
+          <a href="#poListSection" onclick="setMainTab('PO')">Open PO</a>
+          <a href="#readySection" onclick="setMainTab('READY')">Ready Stock</a>
+          <a href="#liveSection" onclick="setMainTab('LIVE')">Live Shopping</a>
+          <a href="#reviewsList">Ulasan</a>
+        </div>
+        <div class="ib-actions">
+          <button class="ib-btn ib-btn-glass" onclick="openTrackModal()" type="button">📦 Cek Resi</button>
+          <button class="ib-btn ib-btn-white" onclick="document.getElementById('floatingCartBar').scrollIntoView({behavior:'smooth'})" type="button">🛒 Keranjang</button>
+          <span id="syncStatusBadge" class="ib-sync">Menghubungkan katalog…</span>
+        </div>
+      </nav>
+      <div class="ib-hero">
+        <div class="ib-hero-copy">
+          <div class="ib-eyebrow">TRUSTED • AFFORDABLE • CURATED FINDS</div>
+          <h1>Temukan barang<br><em>favoritmu di sini.</em></h1>
+          <p>Belanja lebih praktis bersama Jastip Ibisyu. Pilih produk Open PO, Ready Stock, atau ikuti keseruan Live Shopping kami.</p>
+          <div class="ib-hero-cta">
+            <button class="ib-btn ib-btn-white" onclick="setMainTab('PO');document.getElementById('poListSection').scrollIntoView({behavior:'smooth'})">Lihat Katalog ↓</button>
+            <button class="ib-btn ib-btn-glass" onclick="setMainTab('LIVE');document.getElementById('liveSection').scrollIntoView({behavior:'smooth'})">Cara Pemesanan</button>
+          </div>
+          <div class="ib-trust-points"><span>✓ Pilihan produk terkurasi</span><span>✓ Update katalog berkala</span><span>✓ Bantuan admin</span></div>
+        </div>
+        <div class="ib-hero-art">
+          <div class="ib-art-orbit"></div>
+          <div class="ib-shopping-illustration"><span>🛍️</span><span>📦</span><span>🧾</span></div>
+          <strong>Your trusted shopping partner</strong>
+          <small>Cari · Pilih · Titip · Terima</small>
+        </div>
+      </div>
+      <div id="liveBanner" class="ib-live-banner hidden">
+        <span class="ib-live-dot"></span><p id="liveBannerText">Sedang Live Shopping!</p>
+        <button onclick="setMainTab('LIVE')">Masuk Live Shopping →</button>
+      </div>
+      <section class="ib-po-highlight">
+        <div class="ib-highlight-heading"><span>JADWAL & SOROTAN OPEN PO</span><div id="poDots" class="ib-dots"></div></div>
+        <div id="poSwipeContainer" class="po-swipe-container ib-po-slider"></div>
+      </section>
+    </div>
+  </header>r>
 
   <!-- KONTEN UTAMA -->
   <main class="max-w-xl mx-auto px-4 mt-5 space-y-6">
