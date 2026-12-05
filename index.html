@@ -77,6 +77,90 @@
 
     .safe-pb { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 16px)); }
     .safe-bottom-bar { padding-bottom: calc(0.85rem + env(safe-area-inset-bottom, 12px)); }
+  
+    
+    /* JASTIP IBISYU REDESIGN — SAGE & FOREST GREEN */
+    :root {
+      --ibisyu-forest: #234B3B;
+      --ibisyu-sage: #A9BBA5;
+      --ibisyu-cream: #F7F5ED;
+      --ibisyu-white: #FFFEFA;
+      --ibisyu-ink: #24332C;
+      --ibisyu-muted: #6F7D73;
+      --ibisyu-line: #E3E8DF;
+    }
+    body {
+      background: var(--ibisyu-cream) !important;
+      color: var(--ibisyu-ink) !important;
+    }
+    header {
+      background: linear-gradient(135deg, #18392D 0%, var(--ibisyu-forest) 58%, #456B56 100%) !important;
+      border-radius: 0 0 2rem 2rem;
+      box-shadow: 0 14px 34px rgba(35, 75, 59, .16) !important;
+    }
+    header .bg-rose-500\/20 { background-color: rgba(169,187,165,.20) !important; }
+    header .bg-amber-500\/15 { background-color: rgba(247,245,237,.12) !important; }
+    header .text-rose-300, header .text-rose-200 { color: #DCE8D9 !important; }
+    header .bg-rose-400, header .bg-rose-600 { background-color: #B9D0B5 !important; }
+    header .bg-gradient-to-r.from-rose-600 {
+      background: linear-gradient(90deg, #6F967C, #A9BBA5) !important;
+    }
+    main { max-width: 52rem !important; }
+    header > div { max-width: 52rem !important; }
+    main h2, main h3 { letter-spacing: -.015em; }
+    main .bg-white, #checkoutModal .bg-white {
+      background-color: var(--ibisyu-white) !important;
+    }
+    main [class*="border-stone-"], #checkoutModal [class*="border-stone-"] {
+      border-color: var(--ibisyu-line) !important;
+    }
+    main [class*="text-rose-"], #checkoutModal [class*="text-rose-"] {
+      color: var(--ibisyu-forest) !important;
+    }
+    main [class*="bg-rose-"], #checkoutModal [class*="bg-rose-"] {
+      background-color: #E8EEE5 !important;
+    }
+    main [class*="border-rose-"], #checkoutModal [class*="border-rose-"] {
+      border-color: #C8D7C5 !important;
+    }
+    main [class*="focus:border-rose-"]:focus {
+      border-color: var(--ibisyu-forest) !important;
+    }
+    main .grid.grid-cols-3.gap-1\.5 {
+      background: #E7EBE2 !important;
+      border: 1px solid #DDE4D9;
+    }
+    .tab-main.active {
+      background: var(--ibisyu-forest) !important;
+      color: white !important;
+      box-shadow: 0 5px 14px rgba(35,75,59,.18) !important;
+    }
+    .tab-main:not(.active) { color: #52665A !important; }
+    button {
+      transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+    }
+    button:active { transform: scale(.985); }
+    input, select, textarea {
+      border-color: #D8E0D5 !important;
+      background-color: #FFFEFA !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none !important;
+      border-color: var(--ibisyu-forest) !important;
+      box-shadow: 0 0 0 3px rgba(169,187,165,.25) !important;
+    }
+    #floatingCartBar {
+      background: var(--ibisyu-forest) !important;
+      box-shadow: 0 -8px 28px rgba(35,75,59,.18) !important;
+    }
+    #checkoutModal .bg-rose-600, #checkoutModal button.bg-rose-600 {
+      background: var(--ibisyu-forest) !important;
+    }
+    @media (min-width: 640px) {
+      main { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }
+      header { padding-bottom: 2rem !important; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen safe-pb selection:bg-rose-200 selection:text-rose-900">
