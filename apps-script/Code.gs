@@ -12,7 +12,7 @@ const CONFIG = {
   SHEET_ORDERS: 'Pesanan',
   SHEET_CATALOG: 'Katalog',
   SHEET_REVIEWS: 'Ulasan',
-  ORDER_HEADERS: ['Waktu', 'Nama Pembeli', 'WhatsApp', 'Alamat', 'Rincian', 'Total', 'Jenis Lokasi', 'No Pesanan', 'Status', 'No Resi'],
+  ORDER_HEADERS: ['Waktu', 'Nama Pembeli', 'WhatsApp', 'Alamat', 'Rincian', 'Total', 'Jenis Lokasi', 'Status Bayar', 'No Pesanan', 'Status Pesanan', 'No Resi'],
   REVIEW_HEADERS: ['Waktu', 'Nama Pembeli', 'Rating', 'Isi Ulasan', 'Tampilkan'],
   INITIAL_ORDER_STATUS: 'MENUNGGU PERHITUNGAN ONGKIR',
   MAX_ITEMS_PER_ORDER: 50,
@@ -61,7 +61,7 @@ function doPost(e) {
     // Idempotensi: pengiriman ulang dengan nomor pesanan sama tidak membuat order kedua.
     const lastRow = orderSheet.getLastRow();
     if (lastRow >= 2) {
-      const ids = orderSheet.getRange(2, 8, lastRow - 1, 1).getDisplayValues().flat();
+      const ids = orderSheet.getRange(2, 9, lastRow - 1, 1).getDisplayValues().flat();
       const existingIndex = ids.findIndex(v => String(v).trim() === orderNo);
       if (existingIndex !== -1) {
         return json_({ status: 'sukses', duplikat: true, no_invoice: orderNo });
@@ -190,11 +190,11 @@ function findOrders_(ss, query) {
   const sheet = ss.getSheetByName(CONFIG.SHEET_ORDERS);
   if (!sheet || sheet.getLastRow() < 2) return [];
   ensureOrderColumns_(sheet);
-  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 10).getValues();
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 11).getValues();
   const q = query.replace(/^'+/, '').trim().toLowerCase();
   const isOrderNo = q.startsWith('ord-');
   const matches = rows.filter(row => {
-    const orderNo = String(row[7] || '').trim().toLowerCase();
+    const orderNo = String(row[8] || '').trim().toLowerCase();
     const phone = String(row[2] || '').replace(/^'+/, '').replace(/[\s-]/g, '').toLowerCase();
     return isOrderNo ? orderNo === q : phone === q.replace(/[\s-]/g, '');
   }).slice(-5).reverse();
@@ -206,7 +206,7 @@ function findOrders_(ss, query) {
     nama: String(row[1] || ''),
     rincian: String(row[4] || ''),
     total: Number(row[5]) || 0,
-    no_resi: String(row[9] || '')
+    no_resi: String(row[10] || '')
   }));
 }
 
