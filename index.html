@@ -710,6 +710,42 @@
     let storeRetryAttempt = 0;
     const STORE_RETRY_DELAYS = [3000, 7000, 15000, 30000, 60000];
 
+    // Membaca Apps Script melalui JSONP agar tidak terhalang CORS/redirect.
+    function requestSheetJson(params = {}, timeoutMs = 15000) {
+      return new Promise((resolve, reject) => {
+        const callbackName = "ibisyuJsonp_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+        const script = document.createElement("script");
+        const url = new URL(CONFIG.SHEET_API_URL);
+        Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+        url.searchParams.set("callback", callbackName);
+        url.searchParams.set("_", String(Date.now()));
+
+        let settled = false;
+        const cleanup = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          script.remove();
+          try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+        };
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error("Waktu tunggu koneksi katalog habis."));
+        }, timeoutMs);
+
+        window[callbackName] = data => {
+          cleanup();
+          resolve(data);
+        };
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("Tidak dapat menghubungi server katalog."));
+        };
+        script.src = url.toString();
+        document.head.appendChild(script);
+      });
+    }
+
     function setStoreConnectionState(connected, message) {
       const badge = document.getElementById("syncStatusBadge");
       const alertBox = document.getElementById("storeConnectionAlert");
@@ -752,12 +788,7 @@
       }
 
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 12000);
-        const res = await fetch(CONFIG.SHEET_API_URL, { method: "GET", cache: "no-store", signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (!res.ok) throw new Error("Server katalog merespons " + res.status);
-        const data = await res.json();
+        const data = await requestSheetJson({}, 15000);
         if (!data || data.status !== "sukses" || !Array.isArray(data.katalog)) {
           throw new Error("Format data katalog tidak sesuai.");
         }
@@ -2026,9 +2057,7 @@
 
       if (CONFIG.SHEET_API_URL) {
         try {
-          const url = `${CONFIG.SHEET_API_URL}?action=cek_pesanan&q=${encodeURIComponent(q)}`;
-          const res = await fetch(url);
-          const data = await res.json();
+          const data = await requestSheetJson({ action: "cek_pesanan", q }, 15000);
           if (data && data.status === "sukses" && Array.isArray(data.pesanan) && data.pesanan.length > 0) {
             container.innerHTML = data.pesanan.map(p => `
               <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 space-y-1.5">
