@@ -1,20 +1,37 @@
 # Production Integration — Jastip Ibisyu
 
-This branch is an isolated integration workspace based on storefront-reliability-performance. It does not change main or any live deployment.
+Isolated integration workspace. No change to `main`, active website deployment, or live Apps Script.
 
-## Current state
-- Customer storefront: original customer-facing layout retained from reliability branch.
-- Admin dashboard: copied into `admin/index.html`; this is still a visual preview and is not yet wired to live data.
-- Database workbook: final XLSX layout exists separately. It must be converted to a native Google Sheet before Apps Script can reliably use it as the production database.
-- Apps Script: requires a single unified deployment. Do not paste separate files with duplicate doGet/doPost handlers.
+## Verified source workbook (uploaded 6 Dec 2026)
+Tabs and actual headers:
+- `Pengaturan`: key/value/note in A:C; 18 configuration rows plus a TIPS row.
+- `Katalog`: A:H = ID, TIPE, KATEGORI, NAMA, HARGA, STOK, FOTO, KETERANGAN; 7 products.
+- `Pesanan`: A:K = WAKTU, NAMA, NO WA, ALAMAT, RINCIAN BARANG, TOTAL TAGIHAN, JENIS / LOKASI, STATUS BAYAR, NO PESANAN, STATUS PESANAN, NO RESI; 6 historical transactions.
+- `Ulasan`: A:E = WAKTU, NAMA CUSTOMER, RATING, ISI ULASAN, TAMPILKAN; currently header only.
+- `Dashboard`: summary formulas and operational links.
 
-## Required before live integration
-1. Convert the final XLSX workbook to native Google Sheets (File > Save as Google Sheets) and provide the resulting spreadsheet URL.
-2. Confirm the spreadsheet's tabs and columns after conversion: Pengaturan A:C; Katalog A:H; Pesanan A:K; Ulasan A:E.
-3. Configure a Google OAuth Web Client ID for the admin sign-in page. Keep the existing approved admin email allowlist server-side.
-4. Test Apps Script GET and POST behavior against the converted sheet, including cross-origin behavior from the actual website origin.
-5. Verify duplicate-order handling, READY-stock concurrency, tracking privacy, review moderation, admin CRUD, and rollback behavior on a test copy.
-6. Only after successful tests should a production deployment be prepared for owner approval.
+## Compatibility findings
+- Historical invoice numbers use `INV-...`; keep them intact. New order IDs must not assume all historical IDs use `ORD-`.
+- Payment status is column H; order number/status/tracking are I:K. Never overwrite H.
+- Catalog has seven records. Some LIVE/PO rows have blank category cells; code must tolerate optional category.
+- The uploaded source is an XLSX. The supplied Google Sheets URL identifies the intended native spreadsheet, but no Google Sheets API connector is available in this workspace to inspect or mutate it directly.
+- Preserve WhatsApp numbers as text to avoid losing leading zeroes.
+
+## Workstream state
+- Storefront source is available in `storefront-reliability-performance`; preserve its customer-facing design.
+- Admin page is present in this branch under `admin/index.html`, but is a static preview, not connected CRUD.
+- Apps Script safety draft exists on `backend-order-safety`. It needs further alignment and end-to-end testing before production; do not treat it as deployable.
+- A single unified Apps Script deployment is required. Do not combine multiple doGet/doPost definitions by copy-paste.
+
+## Remaining work before production
+1. Configure/verify native Google Sheet access using owner-authorized Apps Script access.
+2. Implement admin authentication and server-side allowlist authorization. Never trust client-only email checks.
+3. Implement catalog CRUD, image upload, order updates, review moderation, and audit trail.
+4. Replace the storefront's opaque `no-cors` POST flow. An order must not show success or clear the cart until the server confirms persistence.
+5. Make order writes idempotent and validate stock atomically under a lock. Define price/fee/discount authority server-side.
+6. Make tracking private: do not reveal orders from phone number alone without a second verification factor.
+7. Test on a spreadsheet copy: duplicate submissions, concurrent stock, failures/rollback, old INV records, reviews, admin access, and mobile workflows.
+8. Only after successful tests prepare deployment and request explicit approval.
 
 ## Important
-The admin page is not production-ready yet. A visual dashboard is not the same as a connected admin system. No deployment, merge to main, or changes to the active spreadsheet are performed by this branch.
+No production deployment, merge to `main`, or active spreadsheet mutation has occurred.
