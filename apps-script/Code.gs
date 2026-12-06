@@ -101,7 +101,7 @@ function saveOrder_(body) {
   const items = Array.isArray(body.items) ? body.items : [];
 
   if (!nama || !wa || !alamat || !rincian) throw new Error('Nama, WhatsApp, alamat, dan rincian wajib diisi.');
-  if (!/^\\+?[0-9][0-9\\s-]{7,24}$/.test(wa)) throw new Error('Nomor WhatsApp tidak valid.');
+  if (!/^\+?[0-9][0-9\s-]{7,24}$/.test(wa)) throw new Error('Nomor WhatsApp tidak valid.');
   if (!Number.isSafeInteger(total) || total < 0) throw new Error('Estimasi total tidak valid.');
   if (!items.length || items.length > IBISYU.MAX_ITEMS) throw new Error('Daftar barang tidak valid.');
 
@@ -305,14 +305,14 @@ function ensureOrderColumns_(sheet) {
 
 function cleanText_(value, maxLength) {
   return String(value == null ? '' : value)
-    .replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/g, '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
     .trim().slice(0, maxLength);
 }
 
 function safeCell_(value) {
   const text = String(value == null ? '' : value);
   // Prevent spreadsheet formula injection from customer-supplied strings.
-  return /^[=+@\\-]/.test(text) ? "'" + text : text;
+  return /^[=+@\-]/.test(text) ? "'" + text : text;
 }
 
 function safeError_(err) {
