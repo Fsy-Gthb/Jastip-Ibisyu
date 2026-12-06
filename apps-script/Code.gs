@@ -33,22 +33,38 @@ function doGet(e) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const action = String(e && e.parameter && e.parameter.action || '').trim().toLowerCase();
+    let payload;
 
     if (action === 'cek_pesanan') {
       const query = String(e.parameter.q || '').trim();
-      return jsonResponse_({ status: 'sukses', pesanan: findOrderByNumber_(ss, query) });
+      payload = { status: 'sukses', pesanan: findOrderByNumber_(ss, query) };
+    } else {
+      payload = {
+        status: 'sukses',
+        pengaturan: readSettings_(ss),
+        katalog: readCatalog_(ss),
+        ulasan: readPublicReviews_(ss)
+      };
     }
-
-    return jsonResponse_({
-      status: 'sukses',
-      pengaturan: readSettings_(ss),
-      katalog: readCatalog_(ss),
-      ulasan: readPublicReviews_(ss)
-    });
+    return jsonGetResponse_(payload, e);
   } catch (err) {
     console.error(err);
-    return jsonResponse_({ status: 'error', message: safeError_(err) });
+    return jsonGetResponse_({ status: 'error', message: safeError_(err) }, e);
   }
+}
+
+// JSONP hanya untuk GET yang bersifat baca-saja. Nama callback dibatasi
+// agar input URL tidak dapat menyisipkan kode JavaScript.
+function jsonGetResponse_(data, e) {
+  const callback = String(e && e.parameter && e.parameter.callback || '');
+  if (callback) {
+    if (!/^[A-Za-z_$][0-9A-Za-z_$\.]{0,80}$/.test(callback)) {
+      throw new Error('Callback tidak valid.');
+    }
+    return ContentService.createTextOutput(callback + '(' + JSON.stringify(data) + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return jsonResponse_(data);
 }
 
 function doPost(e) {
