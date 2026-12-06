@@ -1,8 +1,8 @@
 /**
  * JASTIP IBISYU — Apps Script backend (draft)
  * Kompatibel dengan struktur lama:
- * Pesanan A:G = Waktu, Nama, WhatsApp, Alamat, Rincian, Total, Jenis Lokasi
- * Kolom H:J ditambahkan di ujung: No Pesanan, Status, No Resi.
+ * Pesanan A:K = Waktu, Nama, WhatsApp, Alamat, Rincian, Total,
+ * Jenis Lokasi, Status Bayar, No Pesanan, Status Pesanan, No Resi.
  * Katalog A:H = id, tipe, kategori, nama, harga, stok, foto, keterangan
  *
  * Pasang hanya setelah spreadsheet dicadangkan dan uji di salinan.
@@ -89,7 +89,7 @@ function doPost(e) {
     const newRow = orderSheet.getLastRow() + 1;
     orderSheet.getRange(newRow, 1, 1, 10).setValues([[
       new Date(), nama, "'" + wa, alamat, rincian, total, jenisLokasi,
-      orderNo, CONFIG.INITIAL_ORDER_STATUS, ''
+      'MENUNGGU PEMBAYARAN', orderNo, CONFIG.INITIAL_ORDER_STATUS, ''
     ]]);
 
     try {
@@ -200,8 +200,8 @@ function findOrders_(ss, query) {
   }).slice(-5).reverse();
 
   return matches.map(row => ({
-    no_invoice: String(row[7] || ''),
-    status: String(row[8] || CONFIG.INITIAL_ORDER_STATUS),
+    no_invoice: String(row[8] || ''),
+    status: String(row[9] || CONFIG.INITIAL_ORDER_STATUS),
     waktu: row[0] instanceof Date ? row[0].toISOString() : String(row[0] || ''),
     nama: String(row[1] || ''),
     rincian: String(row[4] || ''),
@@ -214,7 +214,7 @@ function ensureOrderColumns_(sheet) {
   const required = CONFIG.ORDER_HEADERS;
   const currentLastCol = Math.max(sheet.getLastColumn(), 7);
   const current = sheet.getRange(1, 1, 1, currentLastCol).getDisplayValues()[0];
-  // Kolom A:G dipertahankan apa adanya. Kolom H:J hanya dibuat jika belum tersedia.
+  // Kolom A:G dan H (Status Bayar) dipertahankan; I:K adalah No Pesanan, Status Pesanan, No Resi.
   required.slice(7).forEach((header, index) => {
     const col = 8 + index;
     if (!current[col - 1]) sheet.getRange(1, col).setValue(header);
