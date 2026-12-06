@@ -210,6 +210,13 @@
         </button>
       </div>
 
+      <!-- STATUS KONEKSI KATALOG -->
+      <div id="storeConnectionAlert" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-left">
+        <p id="storeConnectionTitle" class="text-xs font-extrabold text-amber-900">Katalog belum dapat dimuat</p>
+        <p id="storeConnectionText" class="text-[11px] text-amber-800 mt-1">Sedang memeriksa koneksi katalog...</p>
+        <button id="retryStoreBtn" onclick="loadStoreData(true)" type="button" class="mt-2 bg-stone-900 text-white text-xs font-bold px-3 py-2 rounded-lg">Coba lagi</button>
+      </div>
+
       <!-- TAB 1: DAFTAR LENGKAP SEMUA EVENT OPEN PO + KATALOG PRODUK PO BERGAMBAR -->
       <section id="poListSection" class="space-y-4 card-animate">
         <div class="flex items-center justify-between">
