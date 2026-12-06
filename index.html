@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Jastip Ibisyu — layanan jasa titip terpercaya untuk Open PO, Ready Stock, dan Live Shopping." />
+  <meta name="theme-color" content="#292524" />
   <title>Jastip Ibisyu — Trusted, Affordable & Warehouse Sale Brand</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,6 +79,10 @@
 
     .safe-pb { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 16px)); }
     .safe-bottom-bar { padding-bottom: calc(0.85rem + env(safe-area-inset-bottom, 12px)); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+    .connection-alert { border: 1px solid #fcd34d; background: #fffbeb; color: #78350f; }
   </style>
 </head>
 <body class="min-h-screen safe-pb selection:bg-rose-200 selection:text-rose-900">
@@ -699,31 +705,79 @@
       }
     });
 
-    async function loadStoreData() {
+    let storeLoadInProgress = false;
+    let storeRetryTimer = null;
+    let storeRetryAttempt = 0;
+    const STORE_RETRY_DELAYS = [3000, 7000, 15000, 30000, 60000];
+
+    function setStoreConnectionState(connected, message) {
       const badge = document.getElementById("syncStatusBadge");
+      const alertBox = document.getElementById("storeConnectionAlert");
+      const title = document.getElementById("storeConnectionTitle");
+      const detail = document.getElementById("storeConnectionText");
+      if (connected) {
+        badge.textContent = "Stok Live • Terhubung Sheets";
+        badge.classList.remove("text-stone-300", "text-amber-200");
+        badge.classList.add("text-emerald-300");
+        alertBox.classList.add("hidden");
+        return;
+      }
+      badge.textContent = "Katalog Offline";
+      badge.classList.remove("text-emerald-300");
+      badge.classList.add("text-amber-200");
+      title.textContent = "Katalog belum dapat dimuat";
+      detail.textContent = message || "Koneksi sedang bermasalah. Produk demo tidak ditampilkan agar tidak terjadi salah pemesanan.";
+      alertBox.classList.remove("hidden");
+    }
+
+    function scheduleStoreRetry() {
+      if (storeRetryTimer) clearTimeout(storeRetryTimer);
+      const delay = STORE_RETRY_DELAYS[Math.min(storeRetryAttempt, STORE_RETRY_DELAYS.length - 1)];
+      storeRetryAttempt += 1;
+      storeRetryTimer = setTimeout(() => loadStoreData(), delay);
+    }
+
+    async function loadStoreData(manualRetry = false) {
+      if (storeLoadInProgress) return;
+      if (storeRetryTimer) { clearTimeout(storeRetryTimer); storeRetryTimer = null; }
+      storeLoadInProgress = true;
+      const retryBtn = document.getElementById("retryStoreBtn");
+      if (retryBtn) { retryBtn.disabled = true; retryBtn.textContent = "Menghubungkan..."; }
+
       if (!CONFIG.SHEET_API_URL) {
-        badge.textContent = "Mode Demo (Sheets belum ditautkan)";
+        document.getElementById("syncStatusBadge").textContent = "Mode Demo (Sheets belum ditautkan)";
+        storeLoadInProgress = false;
         initApp();
         return;
       }
 
       try {
-        const res = await fetch(CONFIG.SHEET_API_URL);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        const res = await fetch(CONFIG.SHEET_API_URL, { method: "GET", cache: "no-store", signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (!res.ok) throw new Error("Server katalog merespons " + res.status);
         const data = await res.json();
-        if (data.status === "sukses") {
-          appSettings = { ...data.pengaturan };
-          allCatalog = data.katalog || [];
-          if (Array.isArray(data.ulasan) && data.ulasan.length > 0) {
-            reviewsList = data.ulasan;
-          }
-          badge.textContent = "Stok Live • Terhubung Sheets";
-          badge.classList.replace("text-stone-300", "text-emerald-300");
+        if (!data || data.status !== "sukses" || !Array.isArray(data.katalog)) {
+          throw new Error("Format data katalog tidak sesuai.");
         }
+        appSettings = data.pengaturan && typeof data.pengaturan === "object" ? data.pengaturan : {};
+        allCatalog = data.katalog;
+        if (Array.isArray(data.ulasan)) reviewsList = data.ulasan;
+        storeRetryAttempt = 0;
+        setStoreConnectionState(true);
+        initApp();
       } catch (err) {
-        badge.textContent = "Mode Offline Cadangan";
+        console.error("Gagal memuat katalog:", err);
+        allCatalog = [];
+        appSettings = {};
+        setStoreConnectionState(false, "Periksa internet lalu tekan Coba lagi. Sistem juga akan mencoba otomatis. Produk demo tidak akan ditampilkan.");
+        initApp();
+        scheduleStoreRetry();
+      } finally {
+        storeLoadInProgress = false;
+        if (retryBtn) { retryBtn.disabled = false; retryBtn.textContent = "Coba lagi"; }
       }
-
-      initApp();
     }
 
     function initApp() {
@@ -975,7 +1029,7 @@
           <div class="bg-white rounded-2xl border border-stone-200/90 overflow-hidden flex flex-col justify-between shadow-2xs">
             <div>
               <div class="relative aspect-square bg-stone-100">
-                <img src="${item.foto && item.foto !== '-' ? item.foto : 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=500&q=80'}"
+                <img loading="lazy" decoding="async" src="${item.foto && item.foto !== '-' ? item.foto : 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=500&q=80'}"
                      alt="${item.nama}"
                      class="w-full h-full object-cover ${isSoldOut ? 'grayscale opacity-60' : ''}" />
                 <span class="absolute top-2 left-2 text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-rose-700 text-white">OPEN PO</span>
@@ -1132,7 +1186,7 @@
           <div class="bg-white rounded-2xl border border-stone-200/90 overflow-hidden flex flex-col justify-between shadow-2xs">
             <div>
               <div class="relative aspect-square bg-stone-100">
-                <img src="${item.foto && item.foto !== '-' ? item.foto : 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=500&q=80'}"
+                <img loading="lazy" decoding="async" src="${item.foto && item.foto !== '-' ? item.foto : 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=500&q=80'}"
                      alt="${item.nama}"
                      class="w-full h-full object-cover ${isSoldOut ? 'grayscale opacity-60' : ''}" />
                 <span class="absolute top-2 left-2 text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-emerald-600 text-white">READY</span>
@@ -1746,7 +1800,7 @@
         <body>
           <div class="header">
             <div class="brand-wrap">
-              ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="Logo Jastip Ibisyu" class="brand-logo" onerror="this.style.display='none'" />` : ""}
+              ${logoUrl ? `<img loading="lazy" decoding="async" src="${escapeHtml(logoUrl)}" alt="Logo Jastip Ibisyu" class="brand-logo" onerror="this.style.display='none'" />` : ""}
               <div>
                 <p class="brand">JASTIP IBISYU</p>
                 <p class="sub">Trusted, Affordable &amp; Warehouse Sale Brand<br/>Basecamp Pengiriman: Bekasi, Jawa Barat</p>
@@ -2133,9 +2187,9 @@
           <div class="min-w-[235px] max-w-[250px] shrink-0 bg-stone-50 border border-stone-200/90 rounded-2xl p-3 flex flex-col justify-between">
             <div>
               <p class="text-xs tracking-tight mb-1">${stars}</p>
-              <p class="text-xs text-stone-700 leading-relaxed">"${r.komentar}"</p>
+              <p class="text-xs text-stone-700 leading-relaxed">"${escapeHtml(r.komentar || "")}"</p>
             </div>
-            <p class="text-[11px] font-extrabold text-stone-900 mt-2.5 pt-2 border-t border-stone-200/70">— ${r.nama}</p>
+            <p class="text-[11px] font-extrabold text-stone-900 mt-2.5 pt-2 border-t border-stone-200/70">— ${escapeHtml(r.nama || "Pelanggan")}</p>
           </div>
         `;
       }).join("");
