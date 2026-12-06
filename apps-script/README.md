@@ -6,7 +6,7 @@ Branch ini berisi **draf** pengganti Apps Script untuk Jastip Ibisyu. Tidak ada 
 
 - `Pengaturan`: kolom A = nama pengaturan, kolom B = nilai.
 - `Katalog`: A = id, B = tipe, C = kategori, D = nama, E = harga, F = stok, G = foto, H = keterangan.
-- `Pesanan`: A:G mengikuti struktur lama (Waktu, Nama Pembeli, WhatsApp, Alamat, Rincian, Total, Jenis Lokasi). H:J ditambahkan untuk No Pesanan, Status, No Resi.
+- `Pesanan`: A:G mengikuti struktur lama (Waktu, Nama Pembeli, WhatsApp, Alamat, Rincian, Total, Jenis Lokasi). I:K ditambahkan untuk No Pesanan, Status, No Resi.
 - `Ulasan`: Waktu, Nama Pembeli, Rating, Isi Ulasan, Tampilkan.
 
 Pastikan header dan urutan kolom di spreadsheet benar sebelum memasang skrip. Buat salinan spreadsheet untuk pengujian.
