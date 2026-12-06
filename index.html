@@ -115,13 +115,13 @@
       <div class="flex items-center justify-between border-b border-stone-200 pb-3">
         <div>
           <h3 class="text-base font-extrabold text-stone-900">📦 Cek Status &amp; Resi</h3>
-          <p class="text-[11px] text-stone-500">Masukkan No. Pesanan atau No. WhatsApp pemesan.</p>
+          <p class="text-[11px] text-stone-500">Masukkan nomor pesanan untuk melihat status dan resi.</p>
         </div>
         <button onclick="closeTrackModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center font-bold text-sm">✕</button>
       </div>
 
       <div class="flex gap-2">
-        <input type="text" id="trackQueryInput" placeholder="Contoh: ORD-20261201-1234 atau 0812xxx"
+        <input type="text" id="trackQueryInput" placeholder="Contoh: ORD-20261201-1234"
           class="flex-1 border border-stone-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-rose-500" />
         <button onclick="searchOrderStatus()" id="trackSearchBtn" type="button"
           class="bg-stone-900 hover:bg-stone-800 text-white font-extrabold text-xs px-4 rounded-xl shrink-0">
@@ -2063,20 +2063,12 @@
       const wa = document.getElementById("custWa").value.trim();
       const alamat = document.getElementById("custAddress").value.trim();
       const catatan = document.getElementById("custNote").value.trim();
-
-      if (!nama || !wa || !alamat) {
-        alert("Mohon lengkapi Nama, Nomor WhatsApp, dan Alamat Pengiriman terlebih dahulu.");
-        return;
-      }
-
-      try {
-        localStorage.setItem("ibisyu_customer", JSON.stringify({ nama, wa, alamat }));
-      } catch (e) {}
-
+      if (!nama || !wa || !alamat) { alert("Mohon lengkapi Nama, Nomor WhatsApp, dan Alamat Pengiriman terlebih dahulu."); return; }
+      if (!cart.length) { alert("Keranjang masih kosong."); return; }
+      if (!CONFIG.SHEET_API_URL) { alert("Pemesanan online belum aktif. Silakan hubungi admin melalui WhatsApp."); return; }
+      try { localStorage.setItem("ibisyu_customer", JSON.stringify({ nama, wa, alamat })); } catch (e) {}
       const btn = document.getElementById("submitOrderBtn");
-      btn.disabled = true;
-      btn.textContent = "Menyimpan Pesanan...";
-
+      btn.disabled = true; btn.textContent = "Memverifikasi & menyimpan...";
       const invoiceCode = generateInvoiceCode();
       const tanggalStr = formatDateTimeId(new Date());
       const totals = computeTotals();
@@ -2084,94 +2076,55 @@
       const notes = [];
       if (totals.finalDiscount > 0) notes.push(`${totals.discountSource}: -${formatRp(totals.finalDiscount)}`);
       if (currentVipBadge) notes.push(`Status: ${currentVipBadge}`);
-
-      const rincianItemsText =
-        cart.map((item, i) => {
-          const sub = (item.basePrice + item.feePerItem) * item.qty;
-          const infoFee = item.feePerItem > 0 ? ` [Barang ${formatRp(item.basePrice)} + Fee ${formatRp(item.feePerItem)}]` : ` [Harga Nett]`;
-          return `${i + 1}. [${item.lokasiEvent}] ${item.nama} x${item.qty}${infoFee} = ${formatRp(sub)}`;
-        }).join("\n") +
-        (notes.length > 0 ? `\nInfo: ${notes.join(" | ")}` : "") +
-        (catatan ? `\nCatatan: ${catatan}` : "");
-
+      const rincianItemsText = cart.map((item, i) => {
+        const sub = (item.basePrice + item.feePerItem) * item.qty;
+        const infoFee = item.feePerItem > 0 ? ` [Barang ${formatRp(item.basePrice)} + Fee ${formatRp(item.feePerItem)}]` : ` [Harga Nett]`;
+        return `${i + 1}. [${item.lokasiEvent}] ${item.nama} x${item.qty}${infoFee} = ${formatRp(sub)}`;
+      }).join("\n") + (notes.length ? `\nInfo: ${notes.join(" | ")}` : "") + (catatan ? `\nCatatan: ${catatan}` : "");
       const rincianForSheet = `No. Pesanan: ${invoiceCode}\n${rincianItemsText}`;
-
-      lastInvoiceData = {
-        invoiceCode,
-        tanggal: tanggalStr,
-        nama: currentVipBadge ? `${nama} (${currentVipBadge})` : nama,
-        wa,
-        alamat,
-        catatan,
-        jenisLokasi,
-        items: cart.map(item => ({ ...item })),
-        totalQty: totals.totalQty,
-        rawSubtotal: totals.rawSubtotal,
-        finalDiscount: totals.finalDiscount,
-        discountSource: totals.discountSource,
-        grandTotal: totals.grandTotal,
-        rincianItemsText,
-        status: "MENUNGGU PERHITUNGAN ONGKIR",
-        noResi: ""
+      const orderSnapshot = {
+        invoiceCode, tanggal: tanggalStr, nama: currentVipBadge ? `${nama} (${currentVipBadge})` : nama,
+        wa, alamat, catatan, jenisLokasi, items: cart.map(item => ({ ...item })),
+        totalQty: totals.totalQty, rawSubtotal: totals.rawSubtotal, finalDiscount: totals.finalDiscount,
+        discountSource: totals.discountSource, grandTotal: totals.grandTotal, rincianItemsText,
+        status: "MENUNGGU PERHITUNGAN ONGKIR", noResi: ""
       };
-      saveOrderHistoryLocal(lastInvoiceData);
-
-      if (CONFIG.SHEET_API_URL) {
-        try {
-          await fetch(CONFIG.SHEET_API_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              no_invoice: invoiceCode,
-              nama: lastInvoiceData.nama,
-              wa: wa,
-              alamat: alamat,
-              rincian: rincianForSheet,
-              total: totals.grandTotal,
-              jenisLokasi: jenisLokasi,
-              items: cart
-            })
-          });
-        } catch (err) {
-          console.error("Gagal kirim ke Sheets:", err);
-        }
+      try {
+        const response = await fetch(CONFIG.SHEET_API_URL, {
+          method: "POST", mode: "cors", redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            no_invoice: invoiceCode, nama: orderSnapshot.nama, wa, alamat,
+            rincian: rincianForSheet, total: totals.grandTotal, jenisLokasi, items: orderSnapshot.items
+          })
+        });
+        if (!response.ok) throw new Error("Server merespons " + response.status);
+        const result = await response.json();
+        if (!result || result.status !== "sukses") throw new Error((result && result.message) || "Server belum mengonfirmasi penyimpanan.");
+      } catch (err) {
+        console.error("Pesanan belum terkonfirmasi tersimpan:", err);
+        btn.disabled = false; btn.textContent = "Coba Simpan Pesanan Lagi";
+        alert("Pesanan belum dapat dikonfirmasi tersimpan. Keranjang tidak dikosongkan. Coba lagi atau hubungi admin.");
+        return;
       }
-
-      const waMessage =
-        `Halo *Jastip Ibisyu*! Saya mau konfirmasi pesanan (*${invoiceCode}*):\n\n` +
+      lastInvoiceData = orderSnapshot;
+      saveOrderHistoryLocal(lastInvoiceData);
+      const waMessage = `Halo *Jastip Ibisyu*! Saya mau konfirmasi pesanan (*${invoiceCode}*):\n\n` +
         (currentVipBadge ? `*Member:* ${currentVipBadge}\n` : "") +
-        `*No. Pesanan:* ${invoiceCode}\n` +
-        `*Kategori Rekap:* ${jenisLokasi}\n` +
-        `*Nama:* ${nama}\n` +
-        `*No. WA:* ${wa}\n` +
-        `*Alamat:* ${alamat}\n` +
-        `\n*Rincian Pesanan:*\n${rincianItemsText}\n\n` +
-        `*Subtotal Produk:* ${formatRp(totals.grandTotal)}\n` +
-        `*Ongkir:* Menunggu perhitungan admin\n\n` +
-        `Mohon kirimkan invoice final setelah ongkir dihitung. Terima kasih!`;
-
+        `*No. Pesanan:* ${invoiceCode}\n*Kategori Rekap:* ${jenisLokasi}\n*Nama:* ${nama}\n*No. WA:* ${wa}\n*Alamat:* ${alamat}\n\n*Rincian Pesanan:*\n${rincianItemsText}\n\n*Subtotal Produk:* ${formatRp(totals.grandTotal)}\n*Ongkir:* Menunggu perhitungan admin\n\nMohon kirimkan invoice final setelah ongkir dihitung. Terima kasih!`;
       const targetWa = getTargetAdminWa(cart);
       const waUrl = `https://wa.me/${targetWa}?text=${encodeURIComponent(waMessage)}`;
-
-      cart = [];
-      appliedVoucher = null;
+      cart = []; appliedVoucher = null;
       document.getElementById("voucherInput").value = "";
       document.getElementById("voucherMessage").textContent = "";
-      renderPoCatalog();
-      renderReadyCatalog();
-      renderLiveQuickCodes();
-      updateCartUI();
-
+      renderPoCatalog(); renderReadyCatalog(); renderLiveQuickCodes(); updateCartUI();
       document.getElementById("thankYouTitle").textContent = `Terima Kasih, ${nama}!`;
       document.getElementById("tyInvoiceCode").textContent = invoiceCode;
       document.getElementById("tySubtotalText").textContent = formatRp(totals.grandTotal);
       document.getElementById("reopenWaLink").href = waUrl;
       document.getElementById("checkoutFormView").classList.add("hidden");
       document.getElementById("thankYouView").classList.remove("hidden");
-
-      btn.disabled = false;
-      btn.textContent = "Kirim Pesanan ke WhatsApp Admin";
+      btn.disabled = false; btn.textContent = "Kirim Pesanan ke WhatsApp Admin";
       window.open(waUrl, "_blank");
     }
 
@@ -2201,39 +2154,31 @@
       const komentar = document.getElementById("revComment").value.trim();
       const msgEl = document.getElementById("revFeedbackMsg");
       const btn = document.getElementById("submitReviewBtn");
-
-      if (!nama || !komentar) {
-        alert("Mohon isi nama dan ulasanmu terlebih dahulu.");
-        return;
+      if (!nama || !komentar) { alert("Mohon isi nama dan ulasanmu terlebih dahulu."); return; }
+      if (!CONFIG.SHEET_API_URL) {
+        msgEl.textContent = "Pengiriman ulasan belum aktif. Silakan coba kembali nanti.";
+        msgEl.classList.remove("hidden"); return;
       }
-
-      btn.disabled = true;
-      btn.textContent = "Mengirim...";
-
-      if (CONFIG.SHEET_API_URL) {
-        try {
-          await fetch(CONFIG.SHEET_API_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "ulasan",
-              nama,
-              rating,
-              komentar
-            })
-          });
-        } catch (e) {
-          console.error("Gagal kirim ulasan:", e);
-        }
+      btn.disabled = true; btn.textContent = "Mengirim...";
+      try {
+        const response = await fetch(CONFIG.SHEET_API_URL, {
+          method: "POST", mode: "cors", redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "ulasan", nama, rating, komentar })
+        });
+        if (!response.ok) throw new Error("Server merespons " + response.status);
+        const result = await response.json();
+        if (!result || result.status !== "sukses") throw new Error((result && result.message) || "Server tidak mengonfirmasi ulasan.");
+        document.getElementById("revName").value = "";
+        document.getElementById("revComment").value = "";
+        msgEl.textContent = "Terima kasih! Ulasan berhasil dikirim dan menunggu moderasi admin.";
+      } catch (err) {
+        console.error("Ulasan belum terkonfirmasi tersimpan:", err);
+        msgEl.textContent = "Ulasan belum berhasil dikonfirmasi. Data formulir tetap tersedia; silakan coba lagi.";
+      } finally {
+        btn.disabled = false; btn.textContent = "Kirim Ulasan";
+        msgEl.classList.remove("hidden");
       }
-
-      btn.disabled = false;
-      btn.textContent = "Kirim Ulasan";
-      document.getElementById("revName").value = "";
-      document.getElementById("revComment").value = "";
-      msgEl.textContent = "Terima kasih atas ulasannya! Ulasanmu sudah masuk ke antrean moderasi admin (status MENUNGGU).";
-      msgEl.classList.remove("hidden");
     }
 
     function getTargetAdminWa(items) {
