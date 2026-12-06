@@ -97,33 +97,43 @@ function doPost(e) {
       return jsonOutput_({ status: "sukses", tipe: "ulasan" });
     }
 
-    // Existing customer order flow — retained.
+    // Existing customer order flow, now with atomic READY-stock validation.
     const pesSheet = ss.getSheetByName("Pesanan");
     if (!pesSheet) throw new Error('Tab "Pesanan" tidak ditemukan.');
+    const katSheet = ss.getSheetByName("Katalog");
+    const reservations = {};
+    (body.items || []).forEach(item => {
+      if (String(item.jenis || "").toUpperCase() !== "READY") return;
+      const id = String(item.id || "").trim();
+      if (!id) throw new Error("ID produk READY tidak valid.");
+      reservations[id] = (reservations[id] || 0) + Math.max(1, Number(item.qty) || 1);
+    });
+
+    // Validate every requested READY item before writing the order.
+    const rowsToUpdate = [];
+    Object.keys(reservations).forEach(id => {
+      if (!katSheet) throw new Error('Tab "Katalog" tidak ditemukan.');
+      const row = findRowByValue_(katSheet, 1, id);
+      if (!row) throw new Error("Produk " + id + " tidak ditemukan. Pesanan belum dicatat.");
+      const raw = String(katSheet.getRange(row, 6).getValue() ?? "").toUpperCase().trim();
+      if (raw === "UNLIMITED" || raw === "-" || raw === "") return;
+      if (!/^\\d+$/.test(raw)) throw new Error("Format stok produk " + id + " tidak valid. Hubungi admin.");
+      const available = Number(raw);
+      const requested = reservations[id];
+      if (available < requested) {
+        throw new Error("Stok " + id + " tidak mencukupi. Tersedia " + available + ", diminta " + requested + ". Pesanan belum dicatat.");
+      }
+      rowsToUpdate.push({ row, next: available - requested, id });
+    });
+
+    // Script lock serializes simultaneous orders; the first valid request reserves stock.
     pesSheet.appendRow([
       new Date(), body.nama || "", "'" + String(body.wa || ""),
       body.alamat || "", body.rincian || "", Number(body.total) || 0,
       body.jenisLokasi || ""
     ]);
-
-    const katSheet = ss.getSheetByName("Katalog");
-    if (katSheet) {
-      const katData = katSheet.getDataRange().getValues();
-      (body.items || []).forEach(item => {
-        if (item.jenis !== "READY") return;
-        for (let i = 1; i < katData.length; i++) {
-          if (String(katData[i][0]).trim() === String(item.id).trim()) {
-            const rawStock = String(katData[i][5]).toUpperCase().trim();
-            if (rawStock !== "UNLIMITED" && rawStock !== "-" && rawStock !== "") {
-              const currentStock = Number(rawStock) || 0;
-              katSheet.getRange(i + 1, 6).setValue(Math.max(0, currentStock - (Number(item.qty) || 1)));
-            }
-            break;
-          }
-        }
-      });
-    }
-    return jsonOutput_({ status: "sukses" });
+    rowsToUpdate.forEach(x => katSheet.getRange(x.row, 6).setValue(x.next));
+    return jsonOutput_({ status: "sukses", message: "Pesanan dicatat dan stok READY berhasil diamankan." });
   } catch (err) {
     return jsonOutput_({ status: "error", message: String(err) });
   } finally {
