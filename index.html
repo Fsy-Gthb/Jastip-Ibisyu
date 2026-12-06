@@ -109,13 +109,13 @@
       <div class="flex items-center justify-between border-b border-stone-200 pb-3">
         <div>
           <h3 class="text-base font-extrabold text-stone-900">📦 Cek Status &amp; Resi</h3>
-          <p class="text-[11px] text-stone-500">Masukkan No. Invoice atau No. WhatsApp pemesan.</p>
+          <p class="text-[11px] text-stone-500">Masukkan No. Pesanan atau No. WhatsApp pemesan.</p>
         </div>
         <button onclick="closeTrackModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center font-bold text-sm">✕</button>
       </div>
 
       <div class="flex gap-2">
-        <input type="text" id="trackQueryInput" placeholder="Contoh: INV-20261201-1234 atau 0812xxx"
+        <input type="text" id="trackQueryInput" placeholder="Contoh: ORD-20261201-1234 atau 0812xxx"
           class="flex-1 border border-stone-300 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-rose-500" />
         <button onclick="searchOrderStatus()" id="trackSearchBtn" type="button"
           class="bg-stone-900 hover:bg-stone-800 text-white font-extrabold text-xs px-4 rounded-xl shrink-0">
@@ -509,36 +509,35 @@
           </p>
         </div>
 
-        <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 text-left text-xs space-y-1.5">
-          <div class="flex justify-between">
-            <span class="text-stone-500">No. Invoice:</span>
-            <span id="tyInvoiceCode" class="font-extrabold text-stone-900 font-mono">-</span>
+        <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 text-left text-xs space-y-2">
+          <div class="flex justify-between gap-3">
+            <span class="text-stone-500">No. Pesanan:</span>
+            <span id="tyInvoiceCode" class="font-extrabold text-stone-900 font-mono text-right">-</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-stone-500">Total Tagihan:</span>
-            <span id="tyTotalText" class="font-extrabold text-rose-700">Rp0</span>
+          <div class="flex justify-between gap-3">
+            <span class="text-stone-500">Subtotal produk:</span>
+            <span id="tySubtotalText" class="font-extrabold text-stone-900">Rp0</span>
           </div>
-          <div class="pt-1.5 border-t border-stone-200">
-            <p class="text-[11px] text-stone-500 font-semibold">Transfer BCA:</p>
-            <p class="text-xs font-extrabold text-blue-900">3690087455 a.n. NAULI KAISAPITRI</p>
+          <div class="flex justify-between gap-3">
+            <span class="text-stone-500">Ongkos kirim:</span>
+            <span class="font-bold text-amber-700">Menunggu perhitungan</span>
+          </div>
+          <div class="pt-2 border-t border-stone-200">
+            <p class="text-[11px] text-stone-600 leading-relaxed">Ini adalah nota pemesanan, bukan tagihan pembayaran. Invoice final akan diterbitkan admin setelah ongkos kirim dihitung.</p>
           </div>
         </div>
 
         <div class="space-y-2 pt-0.5">
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="copyInvoiceText()" id="copyInvoiceBtn" type="button"
+            <button onclick="copyOrderNote()" id="copyOrderNoteBtn" type="button"
               class="w-full bg-stone-900 hover:bg-stone-800 text-white font-extrabold text-xs py-2.5 rounded-xl shadow-xs">
-              📋 Salin Invoice
+              📋 Salin Nota
             </button>
-            <button onclick="printInvoicePdf()" type="button"
-              class="w-full bg-rose-700 hover:bg-rose-800 text-white font-extrabold text-xs py-2.5 rounded-xl shadow-xs">
-              📄 Invoice PDF
+            <button onclick="printOrderNote()" type="button"
+              class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs py-2.5 rounded-xl shadow-xs">
+              🧾 Cetak Nota
             </button>
           </div>
-          <button onclick="printThermalPackingSlip()" type="button"
-            class="w-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold text-xs py-2.5 rounded-xl">
-            🖨️ Cetak Slip Packing (Thermal 58mm • Tanpa Harga)
-          </button>
           <a id="reopenWaLink" href="#" target="_blank" rel="noopener"
             class="block w-full btn-shimmer bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-3 rounded-xl shadow-md">
             Buka Kembali WhatsApp Admin
@@ -634,7 +633,7 @@
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
       const suffix = String(d.getTime()).slice(-4);
-      return `INV-${y}${m}${day}-${suffix}`;
+      return `ORD-${y}${m}${day}-${suffix}`;
     }
 
     function formatDateTimeId(dateObj) {
@@ -1632,12 +1631,12 @@
       setTimeout(() => { btn.textContent = "Salin Rek"; }, 2000);
     }
 
-    function copyInvoiceText() {
+    function copyOrderNote() {
       if (!lastInvoiceData) return;
       const d = lastInvoiceData;
-      const text =
-        `🧾 *INVOICE JASTIP IBISYU*\n` +
-        `No. Invoice: ${d.invoiceCode}\n` +
+      const note =
+        `🧾 *NOTA PEMESANAN JASTIP IBISYU*\n` +
+        `No. Pesanan: ${d.invoiceCode}\n` +
         `Tanggal: ${d.tanggal}\n` +
         `Nama: ${d.nama}\n` +
         `No. WA: ${d.wa}\n` +
@@ -1646,15 +1645,50 @@
         `------------------------------\n` +
         `${d.rincianItemsText}\n` +
         `------------------------------\n` +
-        `*Total Tagihan:* ${formatRp(d.grandTotal)} _(belum ongkir dari Bekasi)_\n` +
-        `*Transfer BCA:* ${CONFIG.BCA_NUMBER} a.n. ${CONFIG.BCA_NAME}`;
+        `Subtotal Produk: ${formatRp(d.grandTotal)}\n` +
+        `Ongkir: Menunggu perhitungan admin\n\n` +
+        `Catatan: Ini bukan invoice/tagihan. Invoice final akan dikirim setelah ongkir dihitung.`;
 
-      navigator.clipboard.writeText(text);
-      const btn = document.getElementById("copyInvoiceBtn");
-      if (btn) {
-        btn.textContent = "Tersalin ✓";
-        setTimeout(() => { btn.textContent = "📋 Salin Invoice"; }, 2000);
+      navigator.clipboard.writeText(note).then(() => {
+        const btn = document.getElementById("copyOrderNoteBtn");
+        if (btn) {
+          btn.textContent = "Tersalin ✓";
+          setTimeout(() => { btn.textContent = "📋 Salin Nota"; }, 2000);
+        }
+      }).catch(() => alert("Nota belum dapat disalin. Silakan gunakan tombol Cetak Nota."));
+    }
+
+    function printOrderNote() {
+      if (!lastInvoiceData) return;
+      const d = lastInvoiceData;
+      const itemsHtml = d.items.map((item, idx) => {
+        const unitPrice = item.basePrice + item.feePerItem;
+        return `<tr><td>${idx + 1}</td><td>${escapeHtml(item.nama)}<br><small>${escapeHtml(item.lokasiEvent)}</small></td><td>${item.qty}</td><td>${formatRp(unitPrice * item.qty)}</td></tr>`;
+      }).join("");
+      const printWin = window.open("", "_blank", "width=760,height=860");
+      if (!printWin) {
+        alert("Izinkan popup browser untuk mencetak nota pemesanan.");
+        return;
       }
+      printWin.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Nota ${escapeHtml(d.invoiceCode)}</title>
+        <style>
+          body{font-family:Arial,sans-serif;color:#292524;max-width:700px;margin:32px auto;padding:20px}
+          header{border-bottom:2px solid #234B3B;padding-bottom:14px;margin-bottom:18px}
+          h1{font-size:22px;margin:0;color:#234B3B}p{font-size:12px;line-height:1.5}
+          .meta{background:#f7f5ed;padding:12px;border-radius:8px;margin:16px 0}
+          table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px;border-bottom:1px solid #e7e5e4;text-align:left}
+          th{background:#234B3B;color:white}.sum{text-align:right;font-weight:bold;margin-top:16px}
+          .notice{margin-top:20px;padding:12px;border:1px solid #a9bba5;background:#f7f5ed;border-radius:8px;font-size:12px}
+          @media print{body{margin:0;padding:10px}}
+        </style></head><body>
+        <header><h1>JASTIP IBISYU</h1><p>NOTA PEMESANAN • BUKAN TAGIHAN PEMBAYARAN</p><p>No. Pesanan: <b>${escapeHtml(d.invoiceCode)}</b><br>Tanggal: ${escapeHtml(d.tanggal)}</p></header>
+        <div class="meta"><b>Pelanggan:</b> ${escapeHtml(d.nama)}<br><b>WhatsApp:</b> ${escapeHtml(d.wa)}<br><b>Alamat:</b> ${escapeHtml(d.alamat)}</div>
+        <table><thead><tr><th>No</th><th>Produk</th><th>Qty</th><th>Subtotal</th></tr></thead><tbody>${itemsHtml}</tbody></table>
+        <p class="sum">Subtotal Produk: ${formatRp(d.grandTotal)}</p>
+        <div class="notice"><b>Ongkos kirim:</b> Menunggu perhitungan admin.<br>Invoice final beserta total pembayaran akan diterbitkan setelah biaya ongkir dikonfirmasi.</div>
+        <p>Terima kasih telah berbelanja di Jastip Ibisyu.</p>
+        <script>window.onload=function(){window.print();};<\/script></body></html>`);
+      printWin.document.close();
     }
 
     function printInvoicePdf() {
@@ -2006,7 +2040,7 @@
         (notes.length > 0 ? `\nInfo: ${notes.join(" | ")}` : "") +
         (catatan ? `\nCatatan: ${catatan}` : "");
 
-      const rincianForSheet = `No. Invoice: ${invoiceCode}\n${rincianItemsText}`;
+      const rincianForSheet = `No. Pesanan: ${invoiceCode}\n${rincianItemsText}`;
 
       lastInvoiceData = {
         invoiceCode,
@@ -2023,7 +2057,7 @@
         discountSource: totals.discountSource,
         grandTotal: totals.grandTotal,
         rincianItemsText,
-        status: "MENUNGGU PEMBAYARAN / ONGKIR",
+        status: "MENUNGGU PERHITUNGAN ONGKIR",
         noResi: ""
       };
       saveOrderHistoryLocal(lastInvoiceData);
@@ -2053,15 +2087,15 @@
       const waMessage =
         `Halo *Jastip Ibisyu*! Saya mau konfirmasi pesanan (*${invoiceCode}*):\n\n` +
         (currentVipBadge ? `*Member:* ${currentVipBadge}\n` : "") +
-        `*No. Invoice:* ${invoiceCode}\n` +
+        `*No. Pesanan:* ${invoiceCode}\n` +
         `*Kategori Rekap:* ${jenisLokasi}\n` +
         `*Nama:* ${nama}\n` +
         `*No. WA:* ${wa}\n` +
         `*Alamat:* ${alamat}\n` +
         `\n*Rincian Pesanan:*\n${rincianItemsText}\n\n` +
-        `*Total Tagihan:* ${formatRp(totals.grandTotal)} _(belum ongkir dari Bekasi)_\n` +
-        `*Transfer Pembayaran:* BCA ${CONFIG.BCA_NUMBER} a.n. ${CONFIG.BCA_NAME}\n\n` +
-        `Mohon info total + ongkirnya ya kak. Terima kasih!`;
+        `*Subtotal Produk:* ${formatRp(totals.grandTotal)}\n` +
+        `*Ongkir:* Menunggu perhitungan admin\n\n` +
+        `Mohon kirimkan invoice final setelah ongkir dihitung. Terima kasih!`;
 
       const targetWa = getTargetAdminWa(cart);
       const waUrl = `https://wa.me/${targetWa}?text=${encodeURIComponent(waMessage)}`;
@@ -2077,7 +2111,7 @@
 
       document.getElementById("thankYouTitle").textContent = `Terima Kasih, ${nama}!`;
       document.getElementById("tyInvoiceCode").textContent = invoiceCode;
-      document.getElementById("tyTotalText").textContent = formatRp(totals.grandTotal);
+      document.getElementById("tySubtotalText").textContent = formatRp(totals.grandTotal);
       document.getElementById("reopenWaLink").href = waUrl;
       document.getElementById("checkoutFormView").classList.add("hidden");
       document.getElementById("thankYouView").classList.remove("hidden");
