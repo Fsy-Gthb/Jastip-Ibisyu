@@ -2154,39 +2154,31 @@
       const komentar = document.getElementById("revComment").value.trim();
       const msgEl = document.getElementById("revFeedbackMsg");
       const btn = document.getElementById("submitReviewBtn");
-
-      if (!nama || !komentar) {
-        alert("Mohon isi nama dan ulasanmu terlebih dahulu.");
-        return;
+      if (!nama || !komentar) { alert("Mohon isi nama dan ulasanmu terlebih dahulu."); return; }
+      if (!CONFIG.SHEET_API_URL) {
+        msgEl.textContent = "Pengiriman ulasan belum aktif. Silakan coba kembali nanti.";
+        msgEl.classList.remove("hidden"); return;
       }
-
-      btn.disabled = true;
-      btn.textContent = "Mengirim...";
-
-      if (CONFIG.SHEET_API_URL) {
-        try {
-          await fetch(CONFIG.SHEET_API_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "ulasan",
-              nama,
-              rating,
-              komentar
-            })
-          });
-        } catch (e) {
-          console.error("Gagal kirim ulasan:", e);
-        }
+      btn.disabled = true; btn.textContent = "Mengirim...";
+      try {
+        const response = await fetch(CONFIG.SHEET_API_URL, {
+          method: "POST", mode: "cors", redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "ulasan", nama, rating, komentar })
+        });
+        if (!response.ok) throw new Error("Server merespons " + response.status);
+        const result = await response.json();
+        if (!result || result.status !== "sukses") throw new Error((result && result.message) || "Server tidak mengonfirmasi ulasan.");
+        document.getElementById("revName").value = "";
+        document.getElementById("revComment").value = "";
+        msgEl.textContent = "Terima kasih! Ulasan berhasil dikirim dan menunggu moderasi admin.";
+      } catch (err) {
+        console.error("Ulasan belum terkonfirmasi tersimpan:", err);
+        msgEl.textContent = "Ulasan belum berhasil dikonfirmasi. Data formulir tetap tersedia; silakan coba lagi.";
+      } finally {
+        btn.disabled = false; btn.textContent = "Kirim Ulasan";
+        msgEl.classList.remove("hidden");
       }
-
-      btn.disabled = false;
-      btn.textContent = "Kirim Ulasan";
-      document.getElementById("revName").value = "";
-      document.getElementById("revComment").value = "";
-      msgEl.textContent = "Terima kasih atas ulasannya! Ulasanmu sudah masuk ke antrean moderasi admin (status MENUNGGU).";
-      msgEl.classList.remove("hidden");
     }
 
     function getTargetAdminWa(items) {
