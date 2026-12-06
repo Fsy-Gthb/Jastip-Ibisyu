@@ -27,11 +27,20 @@ Tabs and actual headers:
 1. Configure/verify native Google Sheet access using owner-authorized Apps Script access.
 2. Implement admin authentication and server-side allowlist authorization. Never trust client-only email checks.
 3. Implement catalog CRUD, image upload, order updates, review moderation, and audit trail.
-4. Replace the storefront's opaque `no-cors` POST flow. An order must not show success or clear the cart until the server confirms persistence.
+4. Replace the storefront's opaque `no-cors` POST flow. An order must not show success or clear the cart until the server confirms persistence. This remains a release blocker: Apps Script cross-origin behavior and the current frontend submission flow have not been validated together.
 5. Make order writes idempotent and validate stock atomically under a lock. Define price/fee/discount authority server-side.
 6. Make tracking private: do not reveal orders from phone number alone without a second verification factor.
 7. Test on a spreadsheet copy: duplicate submissions, concurrent stock, failures/rollback, old INV records, reviews, admin access, and mobile workflows.
 8. Only after successful tests prepare deployment and request explicit approval.
+
+## Work completed in this pass
+- Corrected the backend draft's new-order mapping so the existing payment-status column H is not overwritten; order number, order status, and tracking number map to I:K.
+- Corrected order-status lookup to read order number from I and order status from J.
+- Restricted server-side tracking lookup to an exact order number; phone number alone no longer returns customer order data.
+- Updated the storefront tracking prompt to request an order number only.
+
+## Release decision
+**Not approved for customer launch yet.** The current storefront uses an opaque `no-cors` POST pattern and can show a success state without reading a server confirmation. No Google Apps Script deployment, Google Sheet authorization, admin authentication test, stock concurrency test, or end-to-end checkout test has been completed. Do not publish this branch as a live ordering site until these gates are closed.
 
 ## Important
 No production deployment, merge to `main`, or active spreadsheet mutation has occurred.
