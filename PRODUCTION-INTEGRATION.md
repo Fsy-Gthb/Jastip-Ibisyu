@@ -40,7 +40,7 @@ Tabs and actual headers:
 - Updated the storefront tracking prompt to request an order number only.
 
 ## Release decision
-**Not approved for customer launch yet.** The current storefront uses an opaque `no-cors` POST pattern and can show a success state without reading a server confirmation. No Google Apps Script deployment, Google Sheet authorization, admin authentication test, stock concurrency test, or end-to-end checkout test has been completed. Do not publish this branch as a live ordering site until these gates are closed.
+**Not approved for customer launch yet.** The current storefront uses an opaque `no-cors` POST pattern and can show a success state without reading a server confirmation. No Google Apps Script deployment, Google Sheet authorization, admin authentication test, stock concurrency test, or end-to-end checkout test has been completed. The checkout now fails closed rather than falsely reporting success if it cannot read the server response; this may prevent checkout until the Apps Script deployment's CORS response is verified. Do not publish this branch as a live ordering site until these gates are closed.
 
 ## Important
 No production deployment, merge to `main`, or active spreadsheet mutation has occurred.
